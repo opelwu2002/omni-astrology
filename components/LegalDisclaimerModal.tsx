@@ -7,6 +7,7 @@
 import React from 'react';
 import { X, ShieldAlert, Building2, Scale, CheckCircle2 } from 'lucide-react';
 import { LEGAL_TERMS } from '@/data/legalTerms';
+import { useCompanyInfo } from '@/hooks/useCompanyInfo';
 
 interface Props {
   isOpen: boolean;
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export default function LegalDisclaimerModal({ isOpen, onClose, onAgree }: Props) {
+  const { info } = useCompanyInfo();
   if (!isOpen) return null;
 
   return (
@@ -28,10 +30,10 @@ export default function LegalDisclaimerModal({ isOpen, onClose, onAgree }: Props
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-                <span>{LEGAL_TERMS.companyName}・服務免責與使用條款</span>
+                <span>{info.copyrightName}・服務免責與使用條款</span>
               </h3>
               <p className="text-[11px] text-slate-400">
-                法定統編：{LEGAL_TERMS.taxId}・生效日期：{LEGAL_TERMS.effectiveDate}
+                法定統編：{info.taxId}・生效日期：{LEGAL_TERMS.effectiveDate}
               </p>
             </div>
           </div>
@@ -70,23 +72,23 @@ export default function LegalDisclaimerModal({ isOpen, onClose, onAgree }: Props
             </div>
           ))}
 
-          {/* 公司基本法務聯絡底欄 */}
+          {/* 公司基本法務聯絡底欄（動態讀取最新設定） */}
           <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 space-y-1">
             <div className="flex items-center gap-2 text-slate-300 font-semibold">
               <Building2 className="w-3.5 h-3.5 text-purple-400" />
-              <span>營運機構：{LEGAL_TERMS.companyName} ({LEGAL_TERMS.companyEngName})</span>
+              <span>營運機構：{info.companyName}</span>
             </div>
-            <div>統一編號：{LEGAL_TERMS.taxId}</div>
-            <div>通訊地址：{LEGAL_TERMS.address}</div>
-            <div>法務與客服信箱：{LEGAL_TERMS.contactEmail}</div>
-            <div>官方服務專線：{LEGAL_TERMS.contactPhone}</div>
+            <div>統一編號：{info.taxId}</div>
+            <div>通訊地址：{info.address}</div>
+            <div>法務與客服信箱：{info.email}</div>
+            <div>官方服務專線：{info.phone}</div>
           </div>
         </div>
 
         {/* 底部確認按鈕 */}
         <div className="px-6 py-4 border-t border-slate-800 bg-slate-950/80 flex items-center justify-between gap-3 shrink-0">
           <span className="text-[11px] text-slate-500 hidden sm:inline">
-            宇沛實業股份有限公司 版權所有 All Rights Reserved.
+            © 2026 {info.copyrightName} 版權所有 All Rights Reserved.
           </span>
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">

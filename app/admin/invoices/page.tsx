@@ -10,7 +10,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/useAuthStore';
 import { Order, InvoiceStatus, InvoiceType } from '@/types/auth';
-import Footer from '@/components/Footer';
+import SiteFooter from '@/components/SiteFooter';
 import AuthModal from '@/components/auth/AuthModal';
 import {
   FileText,
@@ -566,7 +566,7 @@ export default function AdminInvoicesPage() {
             </form>
           </div>
         </main>
-        <Footer />
+        <SiteFooter />
         <AuthModal />
       </div>
     );
@@ -1259,7 +1259,7 @@ export default function AdminInvoicesPage() {
         </div>
       )}
 
-      <Footer />
+      <SiteFooter />
       <AuthModal />
     </div>
   );

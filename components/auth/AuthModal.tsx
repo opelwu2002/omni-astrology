@@ -344,7 +344,7 @@ export default function AuthModal() {
                 <input
                   type="text"
                   maxLength={8}
-                  placeholder="例：93620650 (學校填 00000000)"
+                  placeholder="例：12345678 (學校填 00000000)"
                   value={taxId}
                   onChange={(e) => setTaxId(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"
@@ -389,7 +389,7 @@ export default function AuthModal() {
               <input
                 type="text"
                 required
-                placeholder="例：台北市松山區敦化北路207號9樓之6"
+                placeholder="請輸入完整聯絡與發票寄送地址"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"

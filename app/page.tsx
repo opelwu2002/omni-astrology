@@ -33,7 +33,7 @@ import SynastryView from '@/components/SynastryView';
 import AuthModal from '@/components/auth/AuthModal';
 import IdleTimeoutGuard from '@/components/auth/IdleTimeoutGuard';
 import DivinationView from '@/components/divination/DivinationView';
-import Footer from '@/components/Footer';
+import SiteFooter from '@/components/SiteFooter';
 
 import {
   Sparkles,
@@ -249,7 +249,7 @@ export default function HomePage() {
           </p>
         </div>
 
-        <Footer />
+        <SiteFooter />
       </div>
     );
   }
@@ -669,8 +669,8 @@ export default function HomePage() {
         )}
       </div>
 
-      {/* 官方版權與法定公司資訊 Footer (宇沛實業股份有限公司) */}
-      <Footer />
+      {/* 官方版權與法定公司資訊 SiteFooter (動態持久化) */}
+      <SiteFooter />
     </main>
   );
 }

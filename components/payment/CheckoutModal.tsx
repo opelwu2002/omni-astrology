@@ -313,7 +313,7 @@ export default function CheckoutModal({
                     <input
                       type="text"
                       maxLength={8}
-                      placeholder="例：93620650"
+                      placeholder="例：12345678"
                       value={taxId}
                       onChange={(e) => setTaxId(e.target.value.replace(/\D/g, ''))}
                       className="w-full px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs font-mono focus:outline-none focus:border-purple-400"

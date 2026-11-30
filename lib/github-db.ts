@@ -531,7 +531,8 @@ export async function getFileFromGitHub<T>(
     }
 
     const file = await res.json();
-    const content = Buffer.from(file.content || '', 'base64').toString('utf-8');
+    const base64Str = (file.content || '').replace(/\n/g, '');
+    const content = Buffer.from(base64Str, 'base64').toString('utf-8');
     const parsed = JSON.parse(content);
     return { data: parsed, sha: file.sha };
   } catch (err: any) {
@@ -587,8 +588,11 @@ export async function saveFileToGitHub(
     }
   }
 
-  // 若無 Token，已完成本機磁碟寫入，直接返回
+  // 若無 Token：在 Vercel/Serverless 唯讀環境中嚴禁假成功，必須回拋錯誤
   if (!token) {
+    if (isServerless) {
+      throw new Error('伺服器未設定 GITHUB_TOKEN 環境變數，無法將變更提交至 GitHub 雲端倉庫');
+    }
     console.warn(`[github-db] 未設置 GITHUB_TOKEN，檔案已保存至本地磁碟: ${cleanPath}`);
     return;
   }

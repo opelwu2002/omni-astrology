@@ -27,9 +27,14 @@ import {
   PaymentConfig,
   WebhookLog,
 } from '@/types/auth';
-import Footer from '@/components/Footer';
+import SiteFooter from '@/components/SiteFooter';
 import AuthModal from '@/components/auth/AuthModal';
 import UserEditModal from '@/components/admin/UserEditModal';
+import {
+  CompanyInfo,
+  DEFAULT_COMPANY_INFO,
+  COMPANY_INFO_UPDATED_EVENT,
+} from '@/lib/company-info';
 import {
   ShieldCheck,
   Users,
@@ -56,6 +61,8 @@ import {
   Check,
   Send,
   Building,
+  Building2,
+  Hash,
   Plus,
   Edit3,
   Search,
@@ -110,6 +117,12 @@ export default function AdminPage() {
   });
   const [webhookLogsList, setWebhookLogsList] = useState<WebhookLog[]>([]);
   const [savingPaymentConfig, setSavingPaymentConfig] = useState(false);
+
+  // 營運機構與公司聯絡資訊狀態（GitHub API 動態持久化）
+  const [companyInfoForm, setCompanyInfoForm] = useState<CompanyInfo>({
+    ...DEFAULT_COMPANY_INFO,
+  });
+  const [savingCompanyInfo, setSavingCompanyInfo] = useState(false);
 
   // 篩選與搜尋狀態
   const [userSearchQuery, setUserSearchQuery] = useState('');
@@ -354,6 +367,24 @@ export default function AdminPage() {
     }
   }, [token]);
 
+  // 讀取最新營運機構與公司聯絡資訊（停用快取直讀 GitHub 持久化設定）
+  const fetchCompanyInfo = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/company-info?t=${Date.now()}`, {
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      if (json?.success && json?.data) {
+        setCompanyInfoForm({
+          ...DEFAULT_COMPANY_INFO,
+          ...json.data,
+        });
+      }
+    } catch (err) {
+      console.error('[admin/fetchCompanyInfo] 讀取公司資訊失敗:', err);
+    }
+  }, []);
+
   // 讀取資料庫文本
   const fetchDbContent = useCallback(async () => {
     if (!token) return;
@@ -380,10 +411,19 @@ export default function AdminPage() {
       fetchInvoices(),
       fetchAuditLogs(),
       fetchPaymentConfig(),
+      fetchCompanyInfo(),
     ]).finally(() => {
       setLoading(false);
     });
-  }, [fetchStats, fetchUsers, fetchOrders, fetchInvoices, fetchAuditLogs, fetchPaymentConfig]);
+  }, [
+    fetchStats,
+    fetchUsers,
+    fetchOrders,
+    fetchInvoices,
+    fetchAuditLogs,
+    fetchPaymentConfig,
+    fetchCompanyInfo,
+  ]);
 
   useEffect(() => {
     if (mounted && (isAdminAuthenticated || user?.role === 'admin') && token) {
@@ -397,8 +437,9 @@ export default function AdminPage() {
     }
     if (activeTab === 'payment' && token) {
       fetchPaymentConfig();
+      fetchCompanyInfo();
     }
-  }, [activeTab, selectedDbFile, token, fetchDbContent, fetchPaymentConfig]);
+  }, [activeTab, selectedDbFile, token, fetchDbContent, fetchPaymentConfig, fetchCompanyInfo]);
 
   // 管理員專屬直接登入（硬編碼絕對優先放行 admin / Opel6439）
   const handleAdminDirectLogin = async (e: React.FormEvent) => {
@@ -1174,6 +1215,62 @@ export default function AdminPage() {
     showFeedback('success', '發票出貨清單 CSV 匯出完成！');
   };
 
+  // 儲存營運機構與公司聯絡資訊至 GitHub (嚴禁假成功：寫入失敗必跳 alert 警示)
+  const handleSaveCompanyInfo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!companyInfoForm.companyName.trim() || !companyInfoForm.address.trim()) {
+      alert('儲存失敗：營運機構全銜與公司地址為必填欄位');
+      return;
+    }
+
+    try {
+      setSavingCompanyInfo(true);
+      const authToken =
+        token || (typeof window !== 'undefined' ? localStorage.getItem('auth_token') : null);
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+      };
+      if (authToken) {
+        headers['Authorization'] = `Bearer ${authToken}`;
+      }
+
+      const res = await fetch('/api/admin/company-info', {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(companyInfoForm),
+      });
+      const result = await res.json().catch(() => ({
+        success: false,
+        error: `HTTP ${res.status} 伺服器回應異常`,
+      }));
+
+      if (res.ok && result.success) {
+        if (result.data) {
+          setCompanyInfoForm({
+            ...DEFAULT_COMPANY_INFO,
+            ...result.data,
+          });
+        }
+        showFeedback('success', '營運機構與地址資訊已成功更新！');
+        // 派發全域事件，通知當前頁面的頁尾與法務視窗即時刷新
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new Event(COMPANY_INFO_UPDATED_EVENT));
+        }
+        fetchAuditLogs();
+      } else {
+        const errMsg = result.error || `GitHub 寫入失敗 (${res.status})`;
+        showFeedback('error', `儲存失敗：${errMsg}`);
+        alert('儲存失敗：' + errMsg);
+      }
+    } catch (err: any) {
+      const errMsg = err?.message || '網路連線異常';
+      showFeedback('error', `儲存失敗：${errMsg}`);
+      alert('儲存失敗：' + errMsg);
+    } finally {
+      setSavingCompanyInfo(false);
+    }
+  };
+
   // 儲存資料庫文本
   const handleSaveDb = async () => {
     if (!token) return;
@@ -1411,7 +1508,7 @@ export default function AdminPage() {
             </form>
           </div>
         </main>
-        <Footer />
+        <SiteFooter />
         <AuthModal />
       </div>
     );
@@ -2500,6 +2597,163 @@ export default function AdminPage() {
         {/* TAB 5: 金流與系統設定 */}
         {activeTab === 'payment' && (
           <div className="space-y-6">
+            {/* 營運機構與公司基本資訊設定維護卡片（GitHub API 動態持久化） */}
+            <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 backdrop-blur space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                    <Building2 className="w-4 h-4 text-purple-400" />
+                    🏢 營運機構與公司基本資訊設定
+                  </h3>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    修改後自動 Commit 至 GitHub 雲端倉庫 <code className="text-purple-300 font-mono">data/company-info.json</code>，前台與後台全站頁尾即時生效
+                  </p>
+                </div>
+                {companyInfoForm.updatedAt && (
+                  <span className="text-xs font-mono text-slate-400">
+                    最後更新：{new Date(companyInfoForm.updatedAt).toLocaleString('zh-TW')}
+                  </span>
+                )}
+              </div>
+
+              <form onSubmit={handleSaveCompanyInfo} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* 1. 營運機構全銜 */}
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                      <Building2 className="w-4 h-4 text-purple-400" />
+                      營運機構全銜 <span className="text-rose-400">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={companyInfoForm.companyName}
+                      onChange={(e) =>
+                        setCompanyInfoForm({ ...companyInfoForm, companyName: e.target.value })
+                      }
+                      placeholder="例如：宇沛實業股份有限公司 (UPAY Medical Technology Corporation)"
+                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-purple-400 transition"
+                    />
+                  </div>
+
+                  {/* 2. 版權宣告公司名稱 */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-purple-400" />
+                      版權宣告公司名稱
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={companyInfoForm.copyrightName}
+                      onChange={(e) =>
+                        setCompanyInfoForm({ ...companyInfoForm, copyrightName: e.target.value })
+                      }
+                      placeholder="例如：宇沛實業股份有限公司"
+                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-purple-400 transition"
+                    />
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      顯示於頁尾底部：© 2026 {companyInfoForm.copyrightName || '...'} 版權所有 All Rights Reserved.
+                    </p>
+                  </div>
+
+                  {/* 3. 統一編號 */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                      <Hash className="w-4 h-4 text-purple-400" />
+                      統一編號
+                    </label>
+                    <input
+                      type="text"
+                      value={companyInfoForm.taxId}
+                      onChange={(e) =>
+                        setCompanyInfoForm({ ...companyInfoForm, taxId: e.target.value })
+                      }
+                      placeholder="請輸入 8 碼公司統一編號"
+                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-purple-400 transition"
+                    />
+                  </div>
+
+                  {/* 4. 連絡電話 */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                      <Phone className="w-4 h-4 text-purple-400" />
+                      連絡電話
+                    </label>
+                    <input
+                      type="text"
+                      value={companyInfoForm.phone}
+                      onChange={(e) =>
+                        setCompanyInfoForm({ ...companyInfoForm, phone: e.target.value })
+                      }
+                      placeholder="例如：02-1234-5678 或 0911-xxx-xxx"
+                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-purple-400 transition"
+                    />
+                  </div>
+
+                  {/* 5. 電子信箱 */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                      <Mail className="w-4 h-4 text-purple-400" />
+                      電子信箱
+                    </label>
+                    <input
+                      type="email"
+                      value={companyInfoForm.email}
+                      onChange={(e) =>
+                        setCompanyInfoForm({ ...companyInfoForm, email: e.target.value })
+                      }
+                      placeholder="例如：service@company.com"
+                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white font-mono focus:outline-none focus:border-purple-400 transition"
+                    />
+                  </div>
+
+                  {/* 6. 公司地址 */}
+                  <div className="md:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 text-purple-400" />
+                      公司地址 <span className="text-rose-400">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={companyInfoForm.address}
+                      onChange={(e) =>
+                        setCompanyInfoForm({ ...companyInfoForm, address: e.target.value })
+                      }
+                      placeholder="請輸入最新公司通訊與辦公地址"
+                      className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-purple-400 transition"
+                    />
+                  </div>
+                </div>
+
+                {/* 右下角儲存按鈕 */}
+                <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-800/70">
+                  <button
+                    type="button"
+                    onClick={fetchCompanyInfo}
+                    disabled={savingCompanyInfo}
+                    className="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>重新載入</span>
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingCompanyInfo}
+                    className="px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl transition shadow-lg shadow-purple-900/30 flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  >
+                    {savingCompanyInfo ? (
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Save className="w-4 h-4" />
+                    )}
+                    <span>{savingCompanyInfo ? '正在同步寫入 GitHub...' : '💾 儲存公司資訊'}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
             {/* 綠界 ECPay 設定維護表單 */}
             <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 sm:p-6 backdrop-blur space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
@@ -3587,7 +3841,7 @@ export default function AdminPage() {
       )}
 
       {/* 底部頁尾與認證視窗 */}
-      <Footer />
+      <SiteFooter />
       <AuthModal />
     </div>
   );

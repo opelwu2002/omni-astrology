@@ -117,7 +117,8 @@ export type AuditAction =
   | 'order_amount_update'
   | 'invoice_status_change'
   | 'invoice_update_data'
-  | 'payment_config_update';
+  | 'payment_config_update'
+  | 'company_info_update';
 
 export interface AuditLog {
   id: string;

@@ -3,15 +3,17 @@
  * 嚴格符合消保法、民法契約與商業營運規格之法務條款
  */
 
+import { DEFAULT_COMPANY_INFO } from '@/lib/company-info';
+
 export const LEGAL_TERMS = {
-  companyName: '宇沛實業股份有限公司',
+  companyName: DEFAULT_COMPANY_INFO.copyrightName,
   companyEngName: 'UPAY Medical Technology Corporation',
-  taxId: '93620650',
+  taxId: DEFAULT_COMPANY_INFO.taxId,
   serviceName: 'Omni-Astrology 四合一全方位中西命理平台',
   effectiveDate: '2026 年 1 月 1 日',
-  contactEmail: 'opelwu2002@gmail.com',
-  contactPhone: '0911-027-688',
-  address: '台北市松山區敦化北路207號9樓之6',
+  contactEmail: DEFAULT_COMPANY_INFO.email,
+  contactPhone: DEFAULT_COMPANY_INFO.phone,
+  address: DEFAULT_COMPANY_INFO.address,
 
   shortWarningBadge:
     '⚠️ 【法務宣告與免責聲明】本報告結合民俗統計、天文曆法與現代心理學模型，分析結果純屬個人自我探索與心靈成長參考，絕非醫療診斷、法律訴訟或投資決策之必然依據。',

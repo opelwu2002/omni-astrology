@@ -12,6 +12,8 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { toPng } from 'html-to-image';
 import { FourteenDimensionsReport } from '@/types/fortune';
+import { CompanyInfo } from '@/lib/company-info';
+import { useCompanyInfo } from '@/hooks/useCompanyInfo';
 import {
   Sparkles,
   Download,
@@ -54,6 +56,7 @@ interface CardContentProps {
   dayMaster: string;
   mingMajorStar: string;
   destinyNumber: number;
+  companyInfo: CompanyInfo;
 }
 
 /**
@@ -70,6 +73,7 @@ function SoulCardContent({
   dayMaster,
   mingMajorStar,
   destinyNumber,
+  companyInfo,
 }: CardContentProps) {
   return (
     <div
@@ -84,7 +88,7 @@ function SoulCardContent({
       {/* 法定防偽版權浮水印斜向背景 */}
       <div className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03] select-none rotate-[-30deg]">
         <span className="text-8xl font-black tracking-widest text-white whitespace-nowrap">
-          宇沛實業股份有限公司・版權所有
+          {companyInfo.copyrightName}・版權所有
         </span>
       </div>
 
@@ -110,7 +114,7 @@ function SoulCardContent({
             官方算法認證・終身唯一契約
           </span>
           <p className="text-xs text-slate-500 mt-1 font-mono">
-            VERIFIED-ID: 93620650-UPAY
+            VERIFIED-ID: {companyInfo.taxId}-UPAY
           </p>
         </div>
       </div>
@@ -307,31 +311,31 @@ function SoulCardContent({
         </blockquote>
       </div>
 
-      {/* 6. 卡片底部：宇沛實業股份有限公司 法定版權浮水印與登記宣告 */}
+      {/* 6. 卡片底部：營運機構法定版權浮水印與登記宣告（動態讀取） */}
       <div className="relative z-10 border-t border-slate-800/80 pt-6 mt-2 flex flex-col gap-2 text-slate-400 text-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-purple-600/30 border border-purple-500/50 flex items-center justify-center font-bold text-white text-xs">
-              宇沛
+              {companyInfo.copyrightName.slice(0, 2) || '官方'}
             </div>
             <div>
               <p className="font-bold text-slate-200 text-sm">
-                宇沛實業股份有限公司 (UPAY Medical Technology Corp.)
+                {companyInfo.companyName}
               </p>
               <p className="text-[11px] text-slate-400">
-                統一編號：93620650 | 地址：台北市松山區敦化北路207號9樓之6
+                統一編號：{companyInfo.taxId} | 地址：{companyInfo.address}
               </p>
             </div>
           </div>
 
           <div className="text-right text-[11px]">
-            <p className="text-slate-300">電話：0911-027-688</p>
-            <p className="text-slate-400">Email: opelwu2002@gmail.com</p>
+            <p className="text-slate-300">電話：{companyInfo.phone}</p>
+            <p className="text-slate-400">Email: {companyInfo.email}</p>
           </div>
         </div>
 
         <div className="flex items-center justify-between text-[10px] text-slate-500 border-t border-slate-800/50 pt-2">
-          <span>© 2026 Omni-Astrology 中西命理科研平台. All Rights Reserved.</span>
+          <span>© 2026 {companyInfo.copyrightName} 版權所有 All Rights Reserved.</span>
           <span>本圖卡依據真太陽時天文幾何及紫微八字精密演算生成</span>
         </div>
       </div>
@@ -358,6 +362,7 @@ export default function SoulCardModal({
   const [isExporting, setIsExporting] = useState(false);
   const [exportSuccess, setExportSuccess] = useState(false);
   const [scale, setScale] = useState<number>(0.28);
+  const { info: companyInfo } = useCompanyInfo();
 
   const cardProps: CardContentProps = {
     report,
@@ -370,6 +375,7 @@ export default function SoulCardModal({
     dayMaster,
     mingMajorStar,
     destinyNumber,
+    companyInfo,
   };
 
   // 動態精準計算 scale，確保整張卡片等比完整容納於預覽區，絕無任何捲軸
