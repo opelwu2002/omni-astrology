@@ -85,48 +85,48 @@ export default function BwaBweiModule() {
   const outcomeData = currentResult ? BWA_BWEI_OUTCOMES[currentResult] : null;
 
   // 筊杯最終朝向：以資料的 blockState 為準（聖筊左平右凸、笑筊雙平、陰筊雙凸、立筊直立），
-  // 動畫結束狀態必與邏輯結果一致，不可動畫一種、文字另一種
-  const cupConfig = (side: 'left' | 'right') => {
+  // 動畫結束狀態必與邏輯結果一致，不可動畫一種、文字另一種。
+  // 呈現方式：笑臉月牙筊吉祥物圖，平面朝上不旋轉、凸面朝上旋轉 180°、立筊旋轉 90°，下方文字標示對應。
+  const cupFace = (side: 'left' | 'right') => {
     if (outcomeData?.blockState === 'upright') {
-      return {
-        label: '立',
-        narrow: true,
-        cls: 'bg-amber-400 border-white shadow-amber-400/80 shadow-2xl rotate-0',
-      };
+      return { label: '立', rotateClass: 'rotate-90' };
     }
     const face = outcomeData?.blockState?.[side];
     if (face === 'convex') {
       return {
         label: side === 'right' && currentResult === 'sheng' ? '陰 (凸)' : '凸',
-        narrow: false,
-        cls: `bg-gradient-to-tr from-slate-800 via-stone-700 to-stone-600 border-stone-400 ${
-          side === 'left' ? 'rotate-45' : '-rotate-45'
-        }`,
+        rotateClass: 'rotate-180',
       };
     }
     // 平面朝上（或尚未擲筊的預設）
     return {
       label: side === 'left' && currentResult === 'sheng' ? '陽 (平)' : '平',
-      narrow: false,
-      cls: `bg-gradient-to-tr from-rose-800 via-red-600 to-amber-500 border-amber-300 ${
-        side === 'left' ? 'rotate-12' : '-rotate-12'
-      }`,
+      rotateClass: 'rotate-0',
     };
   };
 
   const renderCup = (side: 'left' | 'right') => {
-    const cfg = cupConfig(side);
-    const shape = cfg.narrow
-      ? 'w-10 h-32 rounded-full'
-      : side === 'left'
-      ? 'w-20 h-28 sm:w-24 sm:h-32 rounded-[50%_50%_20%_20%]'
-      : 'w-20 h-28 sm:w-24 sm:h-32 rounded-[20%_20%_50%_50%]';
+    const face = cupFace(side);
     return (
-      <div
-        className={`${shape} flex items-center justify-center shadow-2xl transition-all duration-500 border-2 ${cfg.cls}`}
-      >
-        <span className="font-bold text-white text-xs drop-shadow select-none">
-          {currentResult ? cfg.label : '聖筊'}
+      <div className="flex flex-col items-center gap-2">
+        <div
+          className={isTossing ? 'animate-cup-tumble' : ''}
+          style={isTossing ? { animationDelay: side === 'left' ? '0ms' : '90ms' } : undefined}
+        >
+          <img
+            src="/mascots/divination-bwabwei.webp"
+            alt={side === 'left' ? '左筊杯' : '右筊杯'}
+            className={`w-20 h-24 sm:w-24 sm:h-28 rounded-2xl object-cover shadow-2xl shadow-amber-900/40 ring-2 ring-amber-400/40 transition-transform duration-500 ${face.rotateClass}`}
+          />
+        </div>
+        <span
+          className={`text-xs font-black px-2.5 py-0.5 rounded-full border ${
+            !currentResult || isTossing
+              ? 'bg-slate-800 text-slate-400 border-slate-700'
+              : 'bg-amber-400/20 text-amber-300 border-amber-400/50'
+          }`}
+        >
+          {isTossing ? '翻滾中…' : currentResult ? face.label : '待擲'}
         </span>
       </div>
     );
@@ -192,23 +192,10 @@ export default function BwaBweiModule() {
           <div className="w-80 h-80 rounded-full border-8 border-amber-400/40"></div>
         </div>
 
-        {/* 筊杯展示容器 */}
-        <div className="h-44 flex items-center justify-center gap-6 sm:gap-10 relative z-10">
-          {/* 左筊瓣：擲出時翻滾 1 秒後落定，落定朝向由 blockState 決定 */}
-          <div
-            className={isTossing ? 'animate-cup-tumble' : ''}
-            style={isTossing ? { animationDelay: '0ms' } : undefined}
-          >
-            {renderCup('left')}
-          </div>
-
-          {/* 右筊瓣 */}
-          <div
-            className={isTossing ? 'animate-cup-tumble' : ''}
-            style={isTossing ? { animationDelay: '90ms' } : undefined}
-          >
-            {renderCup('right')}
-          </div>
+        {/* 筊杯展示容器：笑臉月牙筊吉祥物圖，擲出時翻滾 1 秒後落定 */}
+        <div className="flex items-start justify-center gap-8 sm:gap-14 relative z-10 pt-2 pb-1 min-h-[11rem]">
+          {renderCup('left')}
+          {renderCup('right')}
         </div>
 
         {/* 落定結果徽章：動畫結束後顯示，與邏輯結果同一來源 */}
