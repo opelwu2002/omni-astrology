@@ -6,11 +6,11 @@
  * 1. 徹底修復 Hydration Error (使用 isMounted 客戶端渲染守衛)
  * 2. 響應式 RWD 行動端漢堡選單 (Hamburger Menu)
  * 3. 官方版權與法定公司資訊 Footer (宇沛實業股份有限公司)
- * 4. 漏斗式商業付費報告、會員認證與管理員後台入口
+ * 4. 漏斗式商業付費報告、會員認證（後台只留直接網址 /admin 進入，不在前台放入口）
  */
 import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import { useProfileStore } from '@/store/useProfileStore';
+import { useProfileStore, QUESTION_INTENT_LABELS, type QuestionIntent } from '@/store/useProfileStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { calculateSolarAndUtcTime, logTimeCalculationSummary } from '@/lib/timeUtils';
 import { calculateWesternAstrology } from '@/lib/astrology/westernAstrology';
@@ -73,6 +73,10 @@ export default function HomePage() {
   const profiles = useProfileStore((state) => state.profiles);
   const activeProfileId = useProfileStore((state) => state.activeProfileId);
   const setActiveProfile = useProfileStore((state) => state.setActiveProfile);
+  // 首頁三步引導：使用者最想問的問題（帶入後續開場文案）
+  const intent = useProfileStore((state) => state.intent);
+  const setIntent = useProfileStore((state) => state.setIntent);
+  const loadExampleProfile = useProfileStore((state) => state.loadExampleProfile);
 
   // 當前功能分頁 Tab
   const [activeTab, setActiveTab] = useState<
@@ -194,6 +198,22 @@ export default function HomePage() {
     return mingPalace?.majorStars[0]?.name || '紫微';
   }, [ziweiChartData]);
 
+  // 個人化開場：只用既有引擎已算出的真實數值組句，不編造運勢斷言。
+  // 有選「最想問的問題」時，先指引該問題對應的宮位／指標再看盤。
+  const INTENT_FOCUS: Record<QuestionIntent, string> = {
+    love: '夫妻宮與命宮主星',
+    career: '官祿宮與日主',
+    wealth: '財帛宮',
+    health: '疾厄宮',
+    year: '命宮主星與流年',
+  };
+  const openingLine = useMemo(() => {
+    if (!activeProfile || !westernChartData || !baziChartData || !numerologyChartData) return null;
+    const base = `你的命盤排好了：太陽${westernChartData.sunSign}、月亮${westernChartData.moonSign}，命宮主星是${mingMajorStar}，${baziChartData.dayMaster}日主、命運數 ${numerologyChartData.destinyNumber}。`;
+    if (!intent) return `${base}下面先看你的紫微方盤與西洋星盤，再往下看 14 維度完整報告。`;
+    return `你想問「${QUESTION_INTENT_LABELS[intent]}」——這張盤可以先從「${INTENT_FOCUS[intent]}」看起。${base}`;
+  }, [activeProfile, westernChartData, baziChartData, numerologyChartData, mingMajorStar, intent]);
+
   // 14 維度命理解析報告真實推導計算
   const fourteenDimensionsReport = useMemo(() => {
     if (!westernChartData || !baziChartData || !ziweiChartData || !numerologyChartData || !activeProfile) {
@@ -294,17 +314,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 右側操作區 (後台快速入口 + 桌機版會員狀態 + 手機版漢堡選單按鈕) */}
+          {/* 右側操作區 (桌機版會員狀態 + 手機版漢堡選單按鈕；後台只留直接網址 /admin 進入) */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* 醒目的管理員後台快速入口 (隨時可見，直達 /admin) */}
-            <Link
-              href="/admin"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-300/10 hover:bg-amber-300/20 text-amber-200 hover:text-amber-100 text-xs font-bold rounded-full border border-amber-300/40 hover:border-amber-200 transition shadow-sm shrink-0 min-h-[36px]"
-              title="進入管理員控制台"
-            >
-              <span>⚙️ 管理員後台</span>
-            </Link>
-
             {/* 桌機版會員功能 */}
             <div className="hidden sm:flex items-center gap-2">
               {user ? (
@@ -375,20 +386,6 @@ export default function HomePage() {
         {/* 手機版下拉摺疊選單 (Hamburger Drawer) */}
         {isMobileMenuOpen && (
           <div className="sm:hidden bg-[#1d1238] border-b border-white/10 px-4 py-4 space-y-3 animate-fade-in shadow-2xl">
-            {/* 手機版管理員後台專屬入口 */}
-            <Link
-              href="/admin"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-amber-400/15 via-fuchsia-400/10 to-violet-400/10 border border-amber-300/40 text-amber-200 text-xs font-bold shadow-md transition min-h-[44px]"
-            >
-              <div className="flex items-center gap-2">
-                <span>⚙️</span>
-                <span className="text-white font-bold">進入管理員後台控制台</span>
-              </div>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">
-                /admin
-              </span>
-            </Link>
             {/* 會員狀態資訊 */}
             <div className="p-3 bg-white/5 rounded-2xl border border-white/10 flex items-center justify-between text-xs">
               {user ? (
@@ -401,15 +398,6 @@ export default function HomePage() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {user.role === 'admin' && (
-                      <Link
-                        href="/admin"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="text-[11px] text-amber-300 font-bold underline"
-                      >
-                        後台
-                      </Link>
-                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -522,7 +510,7 @@ export default function HomePage() {
                     : 'bg-sky-400/20 text-sky-200'
                 }`}
               >
-                {activeProfile.gender === 'female' ? '坤造' : '乾造'}
+                {activeProfile.gender === 'female' ? '女性' : '男性'}
               </span>
               <span className="text-slate-400">
                 {activeProfile.birthDate} {activeProfile.birthTime}
@@ -548,7 +536,7 @@ export default function HomePage() {
 
             {timeResult && (
               <div className="flex items-center gap-3 text-slate-400">
-                <span className="hidden sm:inline">
+                <span className="hidden sm:inline" title="依你的出生地微調後的時間，讓盤更準">
                   真太陽時：<strong className="text-amber-300">{timeResult.trueSolarTimeOnly}</strong> (
                   {timeResult.solarHourBranch}時)
                 </span>
@@ -571,6 +559,98 @@ export default function HomePage() {
         {/* Tab 1: 命盤全景儀表板 (Dashboard) */}
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
+            {/* 三步引導：還沒有命盤時，先問問題 → 輸入生日 → 建盤（不再預設顯示別人的命盤） */}
+            {!activeProfile && (
+              <div className="bg-gradient-to-br from-fuchsia-400/15 via-[#241a45] to-amber-300/10 border border-fuchsia-300/30 rounded-3xl p-4 sm:p-6 shadow-lg">
+                <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                  <img
+                    src="/mascots/lineup.webp"
+                    alt="Omni-Astrology 五位吉祥物大集合"
+                    className="w-40 sm:w-56 h-auto rounded-3xl shrink-0"
+                  />
+                  <div className="flex-1 w-full text-center sm:text-left">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-white">
+                      先問一句，再看你的命盤
+                    </h2>
+                    <p className="text-xs sm:text-sm text-violet-200/70 mt-1 leading-relaxed">
+                      30 秒建立你的命盤，免費先看結果，不用註冊。
+                    </p>
+                    {/* 步驟 1：你現在最想問什麼？ */}
+                    <p className="text-xs font-bold text-pink-200 mt-4 mb-2">
+                      ① 你現在最想問什麼？
+                    </p>
+                    <div className="flex flex-wrap justify-center sm:justify-start gap-2">
+                      {(Object.keys(QUESTION_INTENT_LABELS) as QuestionIntent[]).map((key) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setIntent(intent === key ? null : key)}
+                          className={`px-4 py-2 rounded-full text-xs font-bold transition cursor-pointer ${
+                            intent === key
+                              ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-md shadow-fuchsia-500/30'
+                              : 'bg-white/5 text-violet-200/80 hover:bg-white/10 border border-white/10'
+                          }`}
+                        >
+                          {QUESTION_INTENT_LABELS[key]}
+                        </button>
+                      ))}
+                    </div>
+                    {intent && (
+                      <p className="text-[11px] text-amber-200/90 mt-2 leading-relaxed">
+                        選好了：你想問「{QUESTION_INTENT_LABELS[intent]}」——建好命盤後，第一句話會先回應這個問題。
+                      </p>
+                    )}
+                    {/* 步驟 2：輸入生日 */}
+                    <p className="text-xs font-bold text-pink-200 mt-4">
+                      ② 輸入你的生日
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4">
+                  <ProfileForm />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="text-[11px] text-violet-200/60">還不想輸入？</span>
+                  <button
+                    type="button"
+                    onClick={() => loadExampleProfile()}
+                    className="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold transition cursor-pointer"
+                  >
+                    先看範例命盤
+                  </button>
+                  <span className="text-[11px] text-violet-200/60">
+                    （範例：1995-10-24 台北，點了才載入）
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* 步驟 3：個人化開場（有命盤時顯示，只用引擎已算出的真實數值組句） */}
+            {activeProfile && openingLine && (
+              <div className="bg-gradient-to-r from-fuchsia-400/15 via-[#241a45] to-amber-300/10 border border-fuchsia-300/30 rounded-3xl p-4 sm:p-5 shadow-lg">
+                <p className="text-sm sm:text-base font-bold text-white leading-relaxed">
+                  {openingLine}
+                </p>
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  <span className="text-[11px] text-violet-200/60">換個問題：</span>
+                  {(Object.keys(QUESTION_INTENT_LABELS) as QuestionIntent[]).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setIntent(intent === key ? null : key)}
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition cursor-pointer ${
+                        intent === key
+                          ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-md shadow-fuchsia-500/30'
+                          : 'bg-white/5 text-violet-200/80 hover:bg-white/10 border border-white/10'
+                      }`}
+                    >
+                      {QUESTION_INTENT_LABELS[key]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* 五大服務獨立頁：各服務免費先測算，再引導完整報告 */}
             <div>
               <h2 className="text-base font-extrabold text-white mb-3 flex items-center gap-2"><span className="twinkle text-pink-300" aria-hidden="true">✦</span>五大免費測算服務<span className="twinkle text-amber-200" aria-hidden="true">✦</span></h2>
@@ -634,7 +714,7 @@ export default function HomePage() {
                   <ZiweiChart data={ziweiChartData} />
                 ) : (
                   <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">
-                    計算紫微命盤中...
+                    {activeProfile ? '計算紫微命盤中...' : '建立命盤後，這裡會顯示你的紫微方盤。'}
                   </div>
                 )}
               </div>
@@ -645,7 +725,7 @@ export default function HomePage() {
                   <AstrologyChart data={westernChartData} />
                 ) : (
                   <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">
-                    計算西洋星盤中...
+                    {activeProfile ? '計算西洋星盤中...' : '建立命盤後，這裡會顯示你的西洋星盤。'}
                   </div>
                 )}
               </div>
@@ -655,6 +735,11 @@ export default function HomePage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
               {baziChartData && <BaziCard data={baziChartData} />}
               {numerologyChartData && <NumerologyCard data={numerologyChartData} />}
+              {!activeProfile && (
+                <div className="lg:col-span-2 p-6 text-center bg-white/[0.04] rounded-3xl border border-white/10 text-xs text-violet-200/60">
+                  建立命盤後，這裡會顯示你的八字四柱與生命靈數。
+                </div>
+              )}
             </div>
           </div>
         )}
