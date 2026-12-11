@@ -71,29 +71,29 @@ export default function TarotModule() {
   return (
     <div className="space-y-6">
       {/* 牌陣選擇與抽牌觸發列 */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/80 border border-purple-500/30">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-3xl bg-white/[0.05] border border-fuchsia-300/30">
         <div>
           <h4 className="text-sm font-bold text-white flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-purple-400" />
+            <Sparkles className="w-4 h-4 text-pink-300" />
             <span>西洋大阿爾克那・神聖塔羅解碼</span>
           </h4>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-violet-200/70 mt-0.5">
             22 張原型心靈符號，隨機抽取正逆位，洞察潛意識深層指引
           </p>
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <div className="bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs flex-1 sm:flex-initial flex">
+          <div className="bg-[#17102e] p-1 rounded-full border border-white/10 text-xs flex-1 sm:flex-initial flex">
             <button
               type="button"
               onClick={() => {
                 setSpreadType('single');
                 setDrawnCards([]);
               }}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg font-medium transition cursor-pointer min-h-[44px] sm:min-h-0 flex items-center justify-center ${
+              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-full font-medium transition cursor-pointer min-h-[44px] sm:min-h-0 flex items-center justify-center ${
                 spreadType === 'single'
-                  ? 'bg-purple-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-sm'
+                  : 'text-violet-200/70 hover:text-white'
               }`}
             >
               單張啟示
@@ -104,10 +104,10 @@ export default function TarotModule() {
                 setSpreadType('three');
                 setDrawnCards([]);
               }}
-              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg font-medium transition cursor-pointer min-h-[44px] sm:min-h-0 flex items-center justify-center ${
+              className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-full font-medium transition cursor-pointer min-h-[44px] sm:min-h-0 flex items-center justify-center ${
                 spreadType === 'three'
-                  ? 'bg-purple-600 text-white shadow-sm'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-sm'
+                  : 'text-violet-200/70 hover:text-white'
               }`}
             >
               三張時間之流
@@ -118,7 +118,7 @@ export default function TarotModule() {
             type="button"
             onClick={handleDraw}
             disabled={isShuffling}
-            className="px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-purple-900/40 transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px] shrink-0"
+            className="px-5 py-2.5 bg-gradient-to-r from-pink-500 via-fuchsia-500 to-violet-500 hover:from-pink-400 hover:to-violet-400 text-white font-bold text-xs rounded-full shadow-lg shadow-fuchsia-500/30 transition cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 min-h-[44px] shrink-0"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isShuffling ? 'animate-spin' : ''}`} />
             <span>{isShuffling ? '洗牌中...' : drawnCards.length > 0 ? '重新洗牌占卜' : '開始抽牌解惑'}</span>
@@ -128,10 +128,10 @@ export default function TarotModule() {
 
       {/* 牌面展示區 */}
       {drawnCards.length === 0 ? (
-        <div className="p-12 text-center rounded-2xl bg-slate-950/60 border border-slate-800 border-dashed">
-          <Layers className="w-12 h-12 text-purple-400/50 mx-auto mb-3 animate-pulse" />
+        <div className="p-12 text-center rounded-3xl bg-[#17102e]/60 border border-white/15 border-dashed">
+          <Layers className="w-12 h-12 text-pink-300/50 mx-auto mb-3 animate-pulse" />
           <h5 className="text-sm font-bold text-slate-300">牌卡已就位，靜待您的專注意念</h5>
-          <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+          <p className="text-xs text-violet-200/50 mt-1 max-w-md mx-auto">
             請依據上方引導完成深呼吸定心，點擊「開始抽牌解惑」，由宇宙同步性共振為您揭開牌面。
           </p>
         </div>
@@ -149,10 +149,10 @@ export default function TarotModule() {
               return (
                 <div
                   key={idx}
-                  className="bg-slate-900 border border-purple-500/40 rounded-2xl p-5 shadow-xl flex flex-col justify-between space-y-4 hover:border-purple-400 transition"
+                  className="bg-white/[0.05] border border-fuchsia-300/40 rounded-3xl p-5 shadow-xl flex flex-col justify-between space-y-4 hover:border-pink-300 transition"
                 >
                   {/* 牌陣位置標籤 */}
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-800/60">
                       {item.positionLabel}
                     </span>
@@ -168,7 +168,7 @@ export default function TarotModule() {
                   </div>
 
                   {/* 牌卡視覺 */}
-                  <div className="flex flex-col items-center justify-center py-4 bg-gradient-to-b from-purple-950/40 to-slate-950 rounded-xl border border-purple-500/20 text-center">
+                  <div className="flex flex-col items-center justify-center py-4 bg-gradient-to-b from-fuchsia-400/15 to-[#17102e] rounded-3xl border border-fuchsia-300/20 text-center">
                     <div
                       className={`text-5xl mb-2 transition-transform duration-500 ${
                         item.isReversed ? 'rotate-180' : ''
@@ -176,7 +176,7 @@ export default function TarotModule() {
                     >
                       {item.card.symbol}
                     </div>
-                    <div className="font-mono text-[10px] text-purple-400">
+                    <div className="font-mono text-[10px] text-pink-300">
                       NO. {item.card.id}・{item.card.nameEn}
                     </div>
                     <div className="text-lg font-black text-white mt-0.5">{item.card.name}</div>
@@ -189,7 +189,7 @@ export default function TarotModule() {
                       {interpretation.keywords.map((kw, kidx) => (
                         <span
                           key={kidx}
-                          className="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300"
+                          className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-violet-100"
                         >
                           #{kw}
                         </span>
@@ -200,7 +200,7 @@ export default function TarotModule() {
                   {/* 三層解讀結構 */}
                   <div className="space-y-3 text-xs">
                     {/* 1. 當前能量鏡像 */}
-                    <div className="p-3 rounded-xl bg-purple-950/30 border border-purple-500/20 space-y-1">
+                    <div className="p-3 rounded-2xl bg-fuchsia-400/10 border border-fuchsia-300/20 space-y-1">
                       <span className="font-bold text-purple-300 flex items-center gap-1 text-[11px]">
                         <Eye className="w-3.5 h-3.5" />
                         <span>【當前能量鏡像】</span>
@@ -209,7 +209,7 @@ export default function TarotModule() {
                     </div>
 
                     {/* 2. 盲點與因果提醒 */}
-                    <div className="p-3 rounded-xl bg-amber-950/20 border border-amber-500/20 space-y-1">
+                    <div className="p-3 rounded-2xl bg-amber-300/10 border border-amber-300/20 space-y-1">
                       <span className="font-bold text-amber-300 flex items-center gap-1 text-[11px]">
                         <AlertCircle className="w-3.5 h-3.5" />
                         <span>【盲點與因果提醒】</span>
@@ -218,7 +218,7 @@ export default function TarotModule() {
                     </div>
 
                     {/* 3. 具體破局指引 */}
-                    <div className="p-3 rounded-xl bg-emerald-950/20 border border-emerald-500/20 space-y-1">
+                    <div className="p-3 rounded-2xl bg-emerald-300/10 border border-emerald-300/20 space-y-1">
                       <span className="font-bold text-emerald-300 flex items-center gap-1 text-[11px]">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>【具體破局指引（當週行動）】</span>
