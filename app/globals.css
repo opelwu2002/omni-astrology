@@ -73,6 +73,83 @@ body {
   }
 }
 
+/* ---- 神聖線上占卜動畫（純 CSS keyframes＋現有吉祥物圖片，不用套件／影片） ---- */
+
+/* 文鳥啄籤：鳥頭快速向下啄 3 次（以圖左下為支點小幅旋轉＋下移） */
+@keyframes bird-peck {
+  0%, 100% { transform: translateX(0) translateY(0) rotate(0deg); }
+  15% { transform: translateX(6px) translateY(4px) rotate(14deg); }
+  30% { transform: translateX(0) translateY(0) rotate(0deg); }
+  45% { transform: translateX(6px) translateY(4px) rotate(14deg); }
+  60% { transform: translateX(0) translateY(0) rotate(0deg); }
+  75% { transform: translateX(6px) translateY(4px) rotate(14deg); }
+  90% { transform: translateX(0) translateY(0) rotate(0deg); }
+}
+.animate-bird-peck {
+  animation: bird-peck 0.9s ease-in-out;
+  transform-origin: 25% 85%;
+}
+
+/* 金籤從籤筒浮現 */
+@keyframes lot-rise {
+  0% { transform: translateY(18px) rotate(8deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: translateY(0) rotate(8deg); opacity: 1; }
+}
+.animate-lot-rise { animation: lot-rise 0.6s ease-out both; }
+
+/* 米粒落下（--rice-drift 控制左右飄移） */
+@keyframes rice-fall {
+  0% { transform: translateY(-34px) translateX(0) rotate(0deg); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(26px) translateX(var(--rice-drift, 4px)) rotate(160deg); opacity: 0.9; }
+}
+.animate-rice-fall { animation: rice-fall 0.8s ease-in both; }
+
+/* 筊杯翻滾：騰空翻轉兩圈後落定 */
+@keyframes cup-tumble {
+  0% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-52px) rotate(360deg); }
+  70% { transform: translateY(-14px) rotate(600deg); }
+  100% { transform: translateY(0) rotate(720deg); }
+}
+.animate-cup-tumble { animation: cup-tumble 1s cubic-bezier(0.34, 1.3, 0.64, 1) both; }
+
+/* 洗牌：牌背左右交錯橫移 */
+@keyframes shuffle-left {
+  0%, 100% { transform: translateX(0) rotate(-4deg); }
+  50% { transform: translateX(-26px) rotate(-9deg); }
+}
+@keyframes shuffle-right {
+  0%, 100% { transform: translateX(0) rotate(4deg); }
+  50% { transform: translateX(26px) rotate(9deg); }
+}
+.animate-shuffle-left { animation: shuffle-left 0.45s ease-in-out infinite; }
+.animate-shuffle-right { animation: shuffle-right 0.45s ease-in-out infinite; }
+
+/* 塔羅 3D 翻牌（點選後翻面，翻牌前不洩漏牌面） */
+.tarot-flip { perspective: 900px; }
+.tarot-flip-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0.1, 0.2, 1);
+  position: relative;
+}
+.tarot-flip.flipped .tarot-flip-inner { transform: rotateY(180deg); }
+.tarot-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.tarot-face-back { transform: rotateY(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bird-peck,
+  .animate-lot-rise,
+  .animate-rice-fall,
+  .animate-cup-tumble,
+  .animate-shuffle-left,
+  .animate-shuffle-right {
+    animation: none;
+  }
+  .tarot-flip-inner { transition: none; }
+}
+
 /* 隱藏原生滾動條但保持可滾動 */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
