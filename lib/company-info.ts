@@ -22,5 +22,5 @@ export const DEFAULT_COMPANY_INFO: CompanyInfo = {
   taxId: '93620650',
   phone: '0911-027-688',
   email: 'opelwu2002@gmail.com',
-  address: '台北市松山區敦化北路207號9樓之6',
+  address: '台北市松山區八德路三段164號3樓之7',
 };
