@@ -242,23 +242,23 @@ export default function HomePage() {
   // 骨架屏：確保伺服器 SSR 渲染與客戶端未水合前完全同構，徹底根除 Hydration Error
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between">
-        <header className="border-b border-slate-800 bg-slate-950/80 h-16 flex items-center justify-between px-6">
+      <div className="min-h-screen dream-bg text-[#f6f1fb] flex flex-col justify-between">
+        <header className="border-b border-white/10 bg-[#1d1238]/80 h-16 flex items-center justify-between px-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-600/30 animate-pulse" />
-            <div className="h-5 w-48 bg-slate-800 rounded animate-pulse" />
+            <div className="w-10 h-10 rounded-2xl bg-fuchsia-400/30 animate-pulse" />
+            <div className="h-5 w-48 bg-white/10 rounded-full animate-pulse" />
           </div>
-          <div className="h-8 w-24 bg-slate-800 rounded animate-pulse" />
+          <div className="h-8 w-24 bg-white/10 rounded-full animate-pulse" />
         </header>
 
         <div className="max-w-7xl mx-auto px-6 py-12 w-full flex-1 flex flex-col items-center justify-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-purple-600/20 text-purple-400 flex items-center justify-center border border-purple-500/30 animate-spin">
+          <div className="w-12 h-12 rounded-3xl bg-fuchsia-400/15 text-pink-300 flex items-center justify-center border border-fuchsia-300/30 animate-spin">
             <RefreshCw className="w-6 h-6" />
           </div>
-          <p className="text-sm font-semibold text-slate-300">
+          <p className="text-sm font-semibold text-violet-100">
             正在安全水合載入四合一中西命理核心...
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-violet-200/60">
             精算 UTC 絕對時間、地方平太陽時與 Spencer 均時差
           </p>
         </div>
@@ -269,7 +269,7 @@ export default function HomePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black text-slate-100 flex flex-col justify-between">
+    <main className="min-h-screen dream-bg text-[#f6f1fb] flex flex-col justify-between">
       {/* 登入註冊彈窗 */}
       <AuthModal />
 
@@ -277,18 +277,18 @@ export default function HomePage() {
       <IdleTimeoutGuard />
 
       {/* 頂部導航列 */}
-      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md sticky top-0 z-50">
+      <header className="border-b border-white/10 bg-[#1d1238]/90 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           {/* Logo 與標題 */}
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-500 flex items-center justify-center shadow-lg shadow-purple-600/30 shrink-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-tr from-pink-400 via-fuchsia-500 to-violet-500 flex items-center justify-center shadow-lg shadow-fuchsia-500/30 shrink-0">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="font-extrabold text-sm sm:text-lg bg-gradient-to-r from-purple-300 via-pink-200 to-amber-300 bg-clip-text text-transparent">
+              <h1 className="font-extrabold text-sm sm:text-lg bg-gradient-to-r from-pink-200 via-violet-200 to-amber-100 bg-clip-text text-transparent">
                 Omni-Astrology 四合一全方位命理平台
               </h1>
-              <p className="text-[10px] sm:text-[11px] text-slate-400 hidden sm:block">
+              <p className="text-[10px] sm:text-[11px] text-violet-200/60 hidden sm:block">
                 西洋占星 × 紫微斗數 × 八字四柱 × 生命靈數
               </p>
             </div>
@@ -299,7 +299,7 @@ export default function HomePage() {
             {/* 醒目的管理員後台快速入口 (隨時可見，直達 /admin) */}
             <Link
               href="/admin"
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-500/15 via-purple-500/15 to-indigo-500/15 hover:from-amber-500/30 hover:to-purple-500/30 text-amber-300 hover:text-amber-200 text-xs font-bold rounded-lg border border-amber-500/40 hover:border-amber-400 transition shadow-sm shrink-0 min-h-[36px]"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-300/10 hover:bg-amber-300/20 text-amber-200 hover:text-amber-100 text-xs font-bold rounded-full border border-amber-300/40 hover:border-amber-200 transition shadow-sm shrink-0 min-h-[36px]"
               title="進入管理員控制台"
             >
               <span>⚙️ 管理員後台</span>
@@ -314,7 +314,7 @@ export default function HomePage() {
                     onClick={handleCloudSync}
                     disabled={isSyncing}
                     title="手動同步所有命盤檔案至雲端資料庫"
-                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300 transition cursor-pointer"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-violet-100 transition cursor-pointer"
                   >
                     {syncSuccess ? (
                       <>
@@ -329,7 +329,7 @@ export default function HomePage() {
                     )}
                   </button>
 
-                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-slate-900 rounded-lg border border-slate-800 text-xs">
+                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-white/5 rounded-full border border-white/10 text-xs">
                     <User className="w-3.5 h-3.5 text-purple-400" />
                     <span className="font-semibold text-slate-200">
                       {user.name}
@@ -346,13 +346,13 @@ export default function HomePage() {
                 </>
               ) : (
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] px-2 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800 hidden md:inline">
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-white/5 text-violet-200/70 border border-white/10 hidden md:inline">
                     訪客模式
                   </span>
                   <button
                     type="button"
                     onClick={() => setAuthModalOpen(true, 'login')}
-                    className="px-3.5 py-1.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-medium text-xs rounded-lg shadow-md shadow-purple-900/30 transition cursor-pointer"
+                    className="px-4 py-1.5 bg-gradient-to-r from-pink-500 via-fuchsia-500 to-violet-500 hover:from-pink-400 hover:to-violet-400 text-white font-bold text-xs rounded-full shadow-md shadow-fuchsia-500/30 transition cursor-pointer"
                   >
                     會員登入 / 註冊
                   </button>
@@ -364,7 +364,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="sm:hidden p-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 hover:text-white transition cursor-pointer"
+              className="sm:hidden p-2 rounded-2xl bg-white/5 border border-white/10 text-violet-100 hover:text-white transition cursor-pointer"
               aria-label="展開導航選單"
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -374,12 +374,12 @@ export default function HomePage() {
 
         {/* 手機版下拉摺疊選單 (Hamburger Drawer) */}
         {isMobileMenuOpen && (
-          <div className="sm:hidden bg-slate-950 border-b border-slate-800 px-4 py-4 space-y-3 animate-fade-in shadow-2xl">
+          <div className="sm:hidden bg-[#1d1238] border-b border-white/10 px-4 py-4 space-y-3 animate-fade-in shadow-2xl">
             {/* 手機版管理員後台專屬入口 */}
             <Link
               href="/admin"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-amber-950/40 via-purple-950/30 to-slate-900 border border-amber-500/40 text-amber-300 text-xs font-bold shadow-md hover:bg-amber-900/30 transition min-h-[44px]"
+              className="flex items-center justify-between p-3 rounded-2xl bg-gradient-to-r from-amber-400/15 via-fuchsia-400/10 to-violet-400/10 border border-amber-300/40 text-amber-200 text-xs font-bold shadow-md transition min-h-[44px]"
             >
               <div className="flex items-center gap-2">
                 <span>⚙️</span>
@@ -390,13 +390,13 @@ export default function HomePage() {
               </span>
             </Link>
             {/* 會員狀態資訊 */}
-            <div className="p-3 bg-slate-900 rounded-xl border border-slate-800 flex items-center justify-between text-xs">
+            <div className="p-3 bg-white/5 rounded-2xl border border-white/10 flex items-center justify-between text-xs">
               {user ? (
                 <>
                   <div className="flex items-center gap-2">
                     <User className="w-4 h-4 text-purple-400" />
                     <span className="font-bold text-white">{user.name}</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-950 text-purple-300">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-fuchsia-400/20 text-fuchsia-200">
                       {user.role === 'admin' ? '管理員' : 'VIP 會員'}
                     </span>
                   </div>
@@ -431,7 +431,7 @@ export default function HomePage() {
                       setAuthModalOpen(true, 'login');
                       setIsMobileMenuOpen(false);
                     }}
-                    className="px-3 py-1 bg-purple-600 text-white rounded-lg font-bold text-xs"
+                    className="px-3.5 py-1.5 bg-gradient-to-r from-pink-500 to-violet-500 text-white rounded-full font-bold text-xs"
                   >
                     登入 / 註冊
                   </button>
@@ -452,10 +452,10 @@ export default function HomePage() {
                       setActiveTab(tab.id);
                       setIsMobileMenuOpen(false);
                     }}
-                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition text-left ${
+                    className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl text-xs font-semibold transition text-left ${
                       isActive
-                        ? 'bg-purple-600 text-white shadow-md'
-                        : 'bg-slate-900/60 text-slate-300 hover:bg-slate-900'
+                        ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-md shadow-fuchsia-500/30'
+                        : 'bg-white/5 text-violet-200/80 hover:bg-white/10'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -468,7 +468,7 @@ export default function HomePage() {
         )}
 
         {/* 桌機版橫向 Tab 導航列 */}
-        <div className="hidden sm:flex max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-auto gap-2 py-2 border-t border-slate-800/60 no-scrollbar">
+        <div className="hidden sm:flex max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-auto gap-2 py-2 border-t border-white/10 no-scrollbar">
           {navTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -477,10 +477,10 @@ export default function HomePage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+                className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                   isActive
-                    ? 'bg-purple-600 text-white shadow-md shadow-purple-900/40'
-                    : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                    ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-md shadow-fuchsia-500/30'
+                    : 'bg-white/5 text-violet-200/70 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -495,7 +495,7 @@ export default function HomePage() {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 w-full flex-1 space-y-6">
         {/* 全域金流與第三方登入狀態 Toast 提示 */}
         {toastNotification && (
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-purple-950/70 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xl animate-fade-in">
+          <div className="p-3.5 rounded-3xl bg-gradient-to-r from-emerald-400/15 via-[#241a45] to-fuchsia-400/15 border border-emerald-300/40 text-emerald-100 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-xl animate-fade-in">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
               <span className="font-medium">{toastNotification.message}</span>
@@ -512,14 +512,14 @@ export default function HomePage() {
 
         {/* 當前分析對象快速切換條 */}
         {activeProfile && (
-          <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div className="bg-white/[0.05] border border-white/10 rounded-3xl px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-[0_4px_24px_rgba(217,70,239,0.08)]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-white text-sm">{activeProfile.name}</span>
               <span
-                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                   activeProfile.gender === 'female'
-                    ? 'bg-rose-500/20 text-rose-300'
-                    : 'bg-blue-500/20 text-blue-300'
+                    ? 'bg-rose-400/20 text-rose-200'
+                    : 'bg-sky-400/20 text-sky-200'
                 }`}
               >
                 {activeProfile.gender === 'female' ? '坤造' : '乾造'}
@@ -535,7 +535,7 @@ export default function HomePage() {
                 <select
                   value={activeProfile.id}
                   onChange={(e) => setActiveProfile(e.target.value)}
-                  className="ml-1 sm:ml-2 bg-slate-950 border border-slate-700 text-purple-300 text-xs rounded-md px-2 py-1 focus:outline-none"
+                  className="ml-1 sm:ml-2 bg-[#241a45] border border-white/15 text-pink-200 text-xs rounded-full px-3 py-1 focus:outline-none focus:border-pink-300"
                 >
                   {profiles.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -558,7 +558,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('timeEngine')}
-                  className="text-purple-400 hover:text-purple-300 transition flex items-center gap-0.5 cursor-pointer"
+                  className="text-pink-300 hover:text-pink-200 transition flex items-center gap-0.5 cursor-pointer"
                 >
                   <span>時差明細</span>
                   <ChevronRight className="w-3 h-3" />
@@ -573,23 +573,24 @@ export default function HomePage() {
           <div className="space-y-6">
             {/* 五大服務獨立頁：各服務免費先測算，再引導完整報告 */}
             <div>
-              <h2 className="text-sm font-bold text-white mb-3">五大免費測算服務</h2>
+              <h2 className="text-base font-extrabold text-white mb-3 flex items-center gap-2"><span className="twinkle text-pink-300" aria-hidden="true">✦</span>五大免費測算服務<span className="twinkle text-amber-200" aria-hidden="true">✦</span></h2>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                 {[
-                  { href: '/ziwei', label: '紫微斗數', desc: '十二宮命盤・命宮主星' },
-                  { href: '/bazi', label: '八字四柱', desc: '日主元神・五行力量' },
-                  { href: '/astrology', label: '西洋占星', desc: '太陽月亮上升・行星' },
-                  { href: '/tarot', label: '塔羅占卜', desc: '免註冊・單張 / 三張牌陣' },
-                  { href: '/life-number', label: '生命靈數', desc: '命運數・九宮格連線' },
+                  { href: '/ziwei', label: '紫微斗數', desc: '十二宮命盤・命宮主星', dot: 'from-violet-400 to-fuchsia-400' },
+                  { href: '/bazi', label: '八字四柱', desc: '日主元神・五行力量', dot: 'from-emerald-300 to-teal-400' },
+                  { href: '/astrology', label: '西洋占星', desc: '太陽月亮上升・行星', dot: 'from-sky-300 to-indigo-400' },
+                  { href: '/tarot', label: '塔羅占卜', desc: '免註冊・單張 / 三張牌陣', dot: 'from-pink-400 to-rose-400' },
+                  { href: '/life-number', label: '生命靈數', desc: '命運數・九宮格連線', dot: 'from-amber-300 to-orange-400' },
                 ].map((s) => (
                   <Link
                     key={s.href}
                     href={s.href}
-                    className="block bg-slate-900/80 border border-slate-800 hover:border-purple-500/60 rounded-2xl p-4 transition group"
+                    className="block bg-white/[0.05] border border-white/10 hover:border-pink-300/50 rounded-3xl p-4 transition group shadow-[0_4px_20px_rgba(217,70,239,0.06)] hover:shadow-[0_8px_28px_rgba(217,70,239,0.14)]"
                   >
-                    <div className="text-sm font-bold text-white group-hover:text-purple-200">{s.label}</div>
+                    <div className={`w-9 h-9 rounded-2xl bg-gradient-to-br ${s.dot} flex items-center justify-center text-white text-sm shadow-md mb-2.5`} aria-hidden="true">✦</div>
+                    <div className="text-sm font-bold text-white group-hover:text-pink-200">{s.label}</div>
                     <p className="text-[11px] text-slate-400 mt-1">{s.desc}</p>
-                    <span className="text-[11px] text-purple-400 font-semibold mt-2 inline-flex items-center gap-0.5">
+                    <span className="text-[11px] text-pink-300 font-semibold mt-2 inline-flex items-center gap-0.5">
                       免費測算 <ChevronRight className="w-3 h-3" />
                     </span>
                   </Link>
@@ -599,9 +600,9 @@ export default function HomePage() {
 
             {/* 14 維度深度報告快捷指引橫幅 */}
             {fourteenDimensionsReport && activeProfile && (
-              <div className="bg-gradient-to-r from-purple-950/60 via-slate-900 to-amber-950/40 border border-purple-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
+              <div className="bg-gradient-to-r from-fuchsia-400/15 via-[#241a45] to-amber-300/10 border border-fuchsia-300/30 rounded-3xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-xl bg-gradient-to-tr from-purple-600 to-amber-500 text-white font-bold text-xs shadow-md">
+                  <div className="p-2 rounded-2xl bg-gradient-to-tr from-pink-400 to-violet-500 text-white font-bold text-xs shadow-md">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
@@ -617,7 +618,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('fourteenDimensions')}
-                  className="w-full sm:w-auto px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-md shadow-purple-900/30 shrink-0"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-400 hover:to-violet-400 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-md shadow-fuchsia-500/30 shrink-0"
                 >
                   <span>立即檢閱 14 維度</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -632,7 +633,7 @@ export default function HomePage() {
                 {ziweiChartData ? (
                   <ZiweiChart data={ziweiChartData} />
                 ) : (
-                  <div className="p-8 text-center bg-slate-900 rounded-xl border border-slate-800">
+                  <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">
                     計算紫微命盤中...
                   </div>
                 )}
@@ -643,7 +644,7 @@ export default function HomePage() {
                 {westernChartData ? (
                   <AstrologyChart data={westernChartData} />
                 ) : (
-                  <div className="p-8 text-center bg-slate-900 rounded-xl border border-slate-800">
+                  <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">
                     計算西洋星盤中...
                   </div>
                 )}
