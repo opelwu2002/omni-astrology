@@ -60,7 +60,7 @@ export default function ProfileList() {
                           : 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
                       }`}
                     >
-                      {profile.gender === 'female' ? '坤造' : '乾造'}
+                      {profile.gender === 'female' ? '女性' : '男性'}
                     </span>
                     <h3 className="font-semibold text-white text-sm group-hover:text-purple-300 transition">
                       {profile.name}
