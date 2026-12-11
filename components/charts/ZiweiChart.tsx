@@ -371,11 +371,11 @@ export default function ZiweiChart({ data }: Props) {
   };
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-2xl backdrop-blur-md flex flex-col">
+    <div className="bg-white/[0.05] border border-white/10 rounded-3xl p-4 sm:p-5 shadow-[0_8px_32px_rgba(251,191,36,0.08)] backdrop-blur-md flex flex-col">
       {/* 標題與引導提示 */}
-      <div className="w-full flex flex-wrap items-center justify-between pb-3 mb-3 border-b border-slate-800 gap-2">
+      <div className="w-full flex flex-wrap items-center justify-between pb-3 mb-3 border-b border-white/10 gap-2">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30">
+          <div className="p-2 rounded-2xl bg-amber-300/15 text-amber-200 border border-amber-300/30">
             <Flame className="w-4 h-4" />
           </div>
           <div>
@@ -402,7 +402,7 @@ export default function ZiweiChart({ data }: Props) {
       {/* 4x4 方盤與覆蓋 Canvas 容器 */}
       <div
         ref={containerRef}
-        className="relative grid grid-cols-4 grid-rows-4 gap-1.5 w-full aspect-square max-w-[540px] mx-auto bg-slate-950 p-2 rounded-xl border border-slate-800 shadow-inner"
+        className="relative grid grid-cols-4 grid-rows-4 gap-1.5 w-full aspect-square max-w-[540px] mx-auto bg-[#17102e]/80 p-2 rounded-3xl border border-white/10 shadow-inner"
       >
         {/* 金色粒子雷射光線 Canvas */}
         <canvas
@@ -420,7 +420,7 @@ export default function ZiweiChart({ data }: Props) {
         {renderPalaceCell(4)}
 
         {/* 中堂資訊 (佔據 2 欄 2 列) */}
-        <div className="col-span-2 row-span-2 bg-gradient-to-br from-slate-900 via-indigo-950/30 to-purple-950/40 border border-purple-500/30 rounded-lg p-2.5 sm:p-3 flex flex-col justify-center items-center text-center select-none shadow-sm">
+        <div className="col-span-2 row-span-2 bg-gradient-to-br from-[#241a45] via-fuchsia-950/30 to-violet-950/40 border border-fuchsia-300/30 rounded-2xl p-2.5 sm:p-3 flex flex-col justify-center items-center text-center select-none shadow-sm">
           <div className="p-2 rounded-full bg-purple-500/20 text-purple-300 mb-1 border border-purple-500/30">
             <Star className="w-4 h-4" />
           </div>
