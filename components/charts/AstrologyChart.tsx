@@ -53,11 +53,11 @@ export default function AstrologyChart({ data }: Props) {
   ];
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl backdrop-blur-md flex flex-col items-center">
+    <div className="bg-white/[0.05] border border-white/10 rounded-3xl p-5 shadow-[0_8px_32px_rgba(99,102,241,0.10)] backdrop-blur-md flex flex-col items-center">
       {/* 標題與簡介 */}
-      <div className="w-full flex items-center justify-between pb-3 mb-2 border-b border-slate-800">
+      <div className="w-full flex items-center justify-between pb-3 mb-2 border-b border-white/10">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
+          <div className="p-2 rounded-2xl bg-indigo-400/20 text-indigo-300 border border-indigo-300/30">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
