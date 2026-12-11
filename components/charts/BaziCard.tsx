@@ -43,20 +43,20 @@ export default function BaziCard({ data }: Props) {
   ];
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-2xl backdrop-blur-md">
-      <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+    <div className="bg-white/[0.05] border border-white/10 rounded-3xl p-5 shadow-[0_8px_32px_rgba(16,185,129,0.08)] backdrop-blur-md">
+      <div className="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
         <div className="flex items-center gap-2">
-          <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+          <div className="p-2 rounded-2xl bg-emerald-400/20 text-emerald-300 border border-emerald-300/30">
             <Compass className="w-4 h-4" />
           </div>
           <div>
             <h3 className="text-base font-bold text-white">八字四柱命盤與五行力量</h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-violet-200/70">
               日主元神：【{data.dayMaster} {data.dayMasterElement}】 ｜ 節氣：{data.solarTerm}
             </p>
           </div>
         </div>
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">
+        <span className="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-400/15 text-emerald-200 border border-emerald-300/30">
           四柱八字排盤
         </span>
       </div>
@@ -70,15 +70,15 @@ export default function BaziCard({ data }: Props) {
           return (
             <div
               key={idx}
-              className={`p-3 rounded-xl border flex flex-col justify-between transition-all ${
+              className={`p-3 rounded-2xl border flex flex-col justify-between transition-all ${
                 item.isDayMaster
-                  ? 'bg-gradient-to-b from-purple-950/30 to-slate-950 border-purple-500/60 shadow-md'
-                  : 'bg-slate-950/70 border-slate-800'
+                  ? 'bg-gradient-to-b from-fuchsia-400/20 to-[#1d1238] border-fuchsia-300/50 shadow-md'
+                  : 'bg-[#17102e]/70 border-white/10'
               }`}
             >
               {/* 柱名與十神 */}
-              <div className="border-b border-slate-800/80 pb-1.5 mb-2">
-                <span className="text-[10px] text-slate-400 block">{item.title}</span>
+              <div className="border-b border-white/10 pb-1.5 mb-2">
+                <span className="text-[10px] text-violet-200/70 block">{item.title}</span>
                 <span className="text-xs font-semibold text-purple-300">
                   {item.pillar.tenGod}
                 </span>
@@ -89,7 +89,7 @@ export default function BaziCard({ data }: Props) {
                 <span className={`text-xl sm:text-2xl font-black ${stemStyle.text}`}>
                   {item.pillar.heavenlyStem}
                 </span>
-                <span className="block text-[10px] text-slate-500 font-medium">
+                <span className="block text-[10px] text-violet-200/50 font-medium">
                   {item.pillar.stemFiveElement}
                 </span>
               </div>
@@ -99,14 +99,14 @@ export default function BaziCard({ data }: Props) {
                 <span className={`text-xl sm:text-2xl font-black ${branchStyle.text}`}>
                   {item.pillar.earthlyBranch}
                 </span>
-                <span className="block text-[10px] text-slate-500 font-medium">
+                <span className="block text-[10px] text-violet-200/50 font-medium">
                   {item.pillar.branchFiveElement}
                 </span>
               </div>
 
               {/* 藏干 */}
-              <div className="mt-2 pt-2 border-t border-slate-800/80">
-                <span className="text-[9px] text-slate-500 block">支藏</span>
+              <div className="mt-2 pt-2 border-t border-white/10">
+                <span className="text-[9px] text-violet-200/50 block">支藏</span>
                 <div className="flex justify-center gap-1 text-[11px] text-slate-300 font-mono">
                   {item.pillar.hiddenStems.map((h, hIdx) => (
                     <span key={hIdx}>{h}</span>
@@ -116,7 +116,7 @@ export default function BaziCard({ data }: Props) {
 
               {/* 納音 */}
               <div className="mt-1.5">
-                <span className="text-[9px] bg-slate-900 text-slate-400 px-1.5 py-0.5 rounded border border-slate-800">
+                <span className="text-[9px] bg-white/[0.06] text-violet-200/70 px-1.5 py-0.5 rounded-full border border-white/10">
                   {item.pillar.nayin}
                 </span>
               </div>
@@ -126,10 +126,10 @@ export default function BaziCard({ data }: Props) {
       </div>
 
       {/* 五行能量分佈進度條 */}
-      <div className="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800">
+      <div className="bg-[#17102e]/70 p-3.5 rounded-2xl border border-white/10">
         <h4 className="text-xs font-semibold text-slate-300 mb-2 flex items-center justify-between">
           <span>五行強弱分佈比例 (木・火・土・金・水)</span>
-          <span className="text-[11px] text-slate-500">以月令提綱與藏干權重加權</span>
+          <span className="text-[11px] text-violet-200/50">以月令提綱與藏干權重加權</span>
         </h4>
 
         {/* 聚合進度條 */}
@@ -152,7 +152,7 @@ export default function BaziCard({ data }: Props) {
           {elements.map((elem) => {
             const percent = ((elem.score / totalScore) * 100).toFixed(0);
             return (
-              <div key={elem.name} className="bg-slate-900/90 p-1.5 rounded-lg border border-slate-800">
+              <div key={elem.name} className="bg-white/[0.04] p-1.5 rounded-2xl border border-white/10">
                 <span className={`font-bold block ${elem.text}`}>{elem.name}</span>
                 <span className="text-white font-mono font-semibold">{percent}%</span>
               </div>
