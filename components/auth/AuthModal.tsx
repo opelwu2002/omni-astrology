@@ -3,28 +3,17 @@
 /**
  * 會員登入 / 註冊對話框組件 (AuthModal)
  * 1. 徹底移除第三方登入（Google / LINE / GitHub）
- * 2. 嚴格對齊企業級註冊欄位（姓名職稱、Email、密碼、電話、公司、8碼統編除以10驗證、氣候變遷署七大行業、通訊地址）
- * 3. 雙向同步會員資料庫，徹底根除與後台脫鉤問題
+ * 2. 註冊瘦身（第一階段 1-3）：註冊只留 Email＋密碼，姓名、電話、公司、
+ *    統編、行業、地址全部移到結帳／開立發票時才填；後端以 Email 前綴為預設顯示名稱
+ * 3. 登入表單完全不動
  */
 import React, { useState } from 'react';
 import { useAuthStore } from '@/store/useAuthStore';
-import {
-  isValidTaiwanTaxId,
-  isValidTaiwanPhone,
-  CLIMATE_CHANGE_INDUSTRIES,
-  ClimateChangeIndustry,
-} from '@/lib/validators';
 import {
   Sparkles,
   X,
   Lock,
   Mail,
-  User,
-  Phone,
-  Building,
-  Hash,
-  Briefcase,
-  MapPin,
   AlertCircle,
   CheckCircle2,
 } from 'lucide-react';
@@ -43,51 +32,23 @@ export default function AuthModal() {
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
 
-  // 企業級註冊表單狀態
-  const [name, setName] = useState('');
+  // 註冊表單狀態：只留 Email＋密碼
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [phone, setPhone] = useState('');
-  const [company, setCompany] = useState('');
-  const [taxId, setTaxId] = useState('');
-  const [industry, setIndustry] = useState<ClimateChangeIndustry>('服務業');
-  const [address, setAddress] = useState('');
 
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
   if (!isAuthModalOpen) return null;
 
-  // 註冊表單檢核
+  // 註冊表單檢核：只剩 Email 格式與密碼 ≥6 碼
   const validateRegisterForm = (): boolean => {
-    if (!name.trim()) {
-      setErrorMessage('請填寫姓名 / 專業職稱');
-      return false;
-    }
     if (!email.trim() || !/^\S+@\S+\.\S+$/.test(email.trim())) {
       setErrorMessage('請填寫正確格式的電子郵件 (Email)');
       return false;
     }
     if (!password || password.length < 6) {
       setErrorMessage('設定安全密碼長度至少需 6 碼以上');
-      return false;
-    }
-    if (!phone.trim()) {
-      setErrorMessage('請填寫連絡電話（手機或分機）');
-      return false;
-    }
-    if (!isValidTaiwanPhone(phone.trim())) {
-      setErrorMessage('連絡電話格式不正確（請輸入有效手機 09xx 或含區碼市話）');
-      return false;
-    }
-    if (taxId.trim()) {
-      if (!isValidTaiwanTaxId(taxId.trim())) {
-        setErrorMessage('公司統一編號格式不符合財政部 8 碼除以 10 邏輯驗證');
-        return false;
-      }
-    }
-    if (!address.trim() || address.trim().length < 5) {
-      setErrorMessage('請填寫完整的連絡通訊地址（用於實際發票與購買憑證寄送）');
       return false;
     }
     return true;
@@ -119,20 +80,14 @@ export default function AuthModal() {
     if (!validateRegisterForm()) return;
 
     const res = await register({
-      name: name.trim(),
       email: email.trim().toLowerCase(),
       password,
-      phone: phone.trim(),
-      company: company.trim() || undefined,
-      taxId: taxId.trim() || undefined,
-      industry,
-      address: address.trim(),
     });
 
     if (!res.success) {
       setErrorMessage(res.error || '註冊失敗');
     } else {
-      setSuccessMessage('企業會員註冊成功！資料已同步寫入系統庫。');
+      setSuccessMessage('註冊成功！已為你建立會員帳號，現在可以直接登入使用。');
     }
   };
 
@@ -155,12 +110,12 @@ export default function AuthModal() {
           </div>
           <div>
             <h3 className="text-base sm:text-lg font-bold text-white">
-              {mode === 'login' ? '會員安全登入' : '企業級新會員建檔註冊'}
+              {mode === 'login' ? '會員安全登入' : '新會員註冊'}
             </h3>
             <p className="text-xs text-slate-400">
               {mode === 'login'
                 ? '請使用註冊的 Email 帳號與密碼安全登入'
-                : '依法開立發票憑證與商業建檔，資料將受嚴密保密加密'}
+                : '只需 Email 與密碼，30 秒完成；姓名、發票資料等到結帳時再填就好'}
             </p>
           </div>
         </div>
@@ -193,7 +148,7 @@ export default function AuthModal() {
                 : 'text-slate-400 hover:text-white'
             }`}
           >
-            新會員建檔註冊
+            新會員註冊
           </button>
         </div>
 
@@ -254,25 +209,9 @@ export default function AuthModal() {
             </button>
           </form>
         ) : (
-          /* 模式 B：新會員註冊表單（企業級 8 大欄位） */
-          <form onSubmit={handleRegisterSubmit} className="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
-            {/* 1. 姓名 / 專業職稱 */}
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-purple-400" />
-                姓名 / 專業職稱 <span className="text-rose-400">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="例：陳明偉 執行長 / 專案經理"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"
-              />
-            </div>
-
-            {/* 2. 電子郵件 */}
+          /* 模式 B：新會員註冊表單（只留 Email＋密碼） */
+          <form onSubmit={handleRegisterSubmit} className="space-y-3">
+            {/* 1. 電子郵件 */}
             <div>
               <label className="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5 text-purple-400" />
@@ -288,7 +227,7 @@ export default function AuthModal() {
               />
             </div>
 
-            {/* 3. 設定密碼 */}
+            {/* 2. 設定密碼 */}
             <div>
               <label className="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-purple-400" />
@@ -305,104 +244,17 @@ export default function AuthModal() {
               />
             </div>
 
-            {/* 4. 連絡電話 */}
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-purple-400" />
-                連絡電話 (手機/分機) <span className="text-rose-400">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="例：0912345678 或 02-27123456 #101"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"
-              />
-            </div>
-
-            {/* 5. 服務公司 (選填) & 6. 統編 8 碼 (選填) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
-                  <Building className="w-3.5 h-3.5 text-purple-400" />
-                  服務公司 / 學校
-                </label>
-                <input
-                  type="text"
-                  placeholder="例：宇沛實業股份有限公司 或 國立台灣大學"
-                  value={company}
-                  onChange={(e) => setCompany(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
-                  <Hash className="w-3.5 h-3.5 text-purple-400" />
-                  公司統一編號 8 碼 (學校請填入8個0)
-                </label>
-                <input
-                  type="text"
-                  maxLength={8}
-                  placeholder="例：12345678 (學校填 00000000)"
-                  value={taxId}
-                  onChange={(e) => setTaxId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"
-                />
-                {taxId.length === 8 && (
-                  <span
-                    className={`text-[10px] mt-0.5 block ${
-                      isValidTaiwanTaxId(taxId) ? 'text-emerald-400' : 'text-rose-400'
-                    }`}
-                  >
-                    {isValidTaiwanTaxId(taxId) ? '✓ 統編檢核通過' : '✗ 統編未通過財政部除以10驗證'}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* 7. 所屬行業分類 */}
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5 text-purple-400" />
-                所屬行業分類 <span className="text-rose-400">*</span>
-              </label>
-              <select
-                value={industry}
-                onChange={(e) => setIndustry(e.target.value as ClimateChangeIndustry)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-purple-500 transition"
-              >
-                {CLIMATE_CHANGE_INDUSTRIES.map((ind) => (
-                  <option key={ind} value={ind} className="bg-slate-900 text-white">
-                    {ind}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* 8. 連絡通訊地址 */}
-            <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-purple-400" />
-                連絡通訊地址 (發票與購買憑證寄送) <span className="text-rose-400">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="請輸入完整聯絡與發票寄送地址"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 transition"
-              />
-            </div>
-
             <button
               type="submit"
               disabled={isLoading}
               className="w-full mt-3 py-2.5 px-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-medium rounded-xl shadow-lg shadow-purple-900/40 text-sm transition cursor-pointer disabled:opacity-50"
             >
-              {isLoading ? '提交建檔中...' : '提交企業註冊並完成建檔'}
+              {isLoading ? '註冊中...' : '免費註冊'}
             </button>
+
+            <p className="text-[11px] text-slate-400 leading-relaxed text-center pt-1">
+              註冊後可用同一組 Email 與密碼登入。姓名、電話、公司、統編與地址等資料，未來結帳開立發票時再填寫即可。
+            </p>
           </form>
         )}
 
