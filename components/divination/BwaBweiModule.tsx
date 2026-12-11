@@ -13,7 +13,6 @@ import {
   ORACLE_LOTS,
 } from '@/data/divinationData';
 import {
-  Flame,
   RotateCw,
   Award,
   Sparkles,
@@ -92,7 +91,11 @@ export default function BwaBweiModule() {
         <div>
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-bold text-white flex items-center gap-2">
-              <Flame className="w-4 h-4 text-amber-400" />
+              <img
+                src="/mascots/divination-bwabwei.webp"
+                alt="笑臉月牙筊吉祥物"
+                className="w-6 h-6 rounded-lg object-cover shrink-0"
+              />
               <span>民間正統擲筊・神意請示神諭</span>
             </h4>
             <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold">
