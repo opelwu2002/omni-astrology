@@ -116,12 +116,12 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
 
   if (!isMounted) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between">
+      <div className="min-h-screen dream-bg text-[#f6f1fb] flex flex-col justify-between">
         <div className="max-w-7xl mx-auto px-6 py-12 w-full flex-1 flex flex-col items-center justify-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-purple-600/20 text-purple-400 flex items-center justify-center border border-purple-500/30 animate-spin">
+          <div className="w-12 h-12 rounded-3xl bg-fuchsia-400/15 text-pink-300 flex items-center justify-center border border-fuchsia-300/30 animate-spin">
             <RefreshCw className="w-6 h-6" />
           </div>
-          <p className="text-sm font-semibold text-slate-300">正在載入{config.label}測算...</p>
+          <p className="text-sm font-semibold text-violet-100">正在載入{config.label}測算...</p>
         </div>
         <SiteFooter />
       </div>
@@ -129,19 +129,19 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
   }
 
   return (
-    <main className="min-h-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-slate-950 to-black text-slate-100 flex flex-col justify-between">
+    <main className="min-h-screen dream-bg text-[#f6f1fb] flex flex-col justify-between">
       {/* 頂部導航：回首頁＋五大服務互連 */}
-      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md sticky top-0 z-50">
+      <header className="border-b border-white/10 bg-[#1d1238]/90 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-amber-500 flex items-center justify-center shadow-lg shadow-purple-600/30">
+            <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-pink-400 via-fuchsia-500 to-violet-500 flex items-center justify-center shadow-lg shadow-fuchsia-500/30">
               <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div>
-              <span className="font-extrabold text-sm sm:text-base bg-gradient-to-r from-purple-300 via-pink-200 to-amber-300 bg-clip-text text-transparent">
+              <span className="font-extrabold text-sm sm:text-base bg-gradient-to-r from-pink-200 via-violet-200 to-amber-100 bg-clip-text text-transparent">
                 Omni-Astrology
               </span>
-              <span className="text-[11px] text-slate-400 hidden sm:block">西洋占星 × 紫微斗數 × 八字四柱 × 生命靈數</span>
+              <span className="text-[11px] text-violet-200/60 hidden sm:block">西洋占星 × 紫微斗數 × 八字四柱 × 生命靈數</span>
             </div>
           </Link>
           <nav className="flex items-center gap-1 overflow-x-auto no-scrollbar" aria-label="命理服務">
@@ -150,10 +150,10 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
                 key={key}
                 href={SERVICES[key].href}
                 aria-current={key === service ? 'page' : undefined}
-                className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition ${
+                className={`px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition ${
                   key === service
-                    ? 'bg-purple-600 text-white shadow-md shadow-purple-900/40'
-                    : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+                    ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-md shadow-fuchsia-500/30'
+                    : 'bg-white/5 text-violet-200/70 hover:text-white hover:bg-white/10'
                 }`}
               >
                 {SERVICES[key].label}
@@ -166,14 +166,14 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 w-full flex-1 space-y-6">
         {/* 服務標題 */}
         <div className="space-y-2">
-          <p className="text-xs text-purple-300 font-semibold">
-            <Link href="/" className="hover:text-purple-200">首頁</Link>
-            <span className="text-slate-500"> / {config.label}</span>
+          <p className="text-xs text-pink-300 font-semibold">
+            <Link href="/" className="hover:text-pink-200">首頁</Link>
+            <span className="text-violet-200/50"> / {config.label}</span>
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-pink-200 via-violet-200 to-amber-100 bg-clip-text text-transparent">
             {config.label}免費測算
           </h1>
-          <p className="text-sm text-slate-400 max-w-2xl leading-relaxed">
+          <p className="text-sm text-violet-200/70 max-w-2xl leading-relaxed">
             {config.intro}
           </p>
           <p className="text-xs text-emerald-300 font-semibold">
@@ -183,14 +183,14 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
 
         {/* 當前分析對象（命盤類服務） */}
         {service !== 'tarot' && activeProfile && (
-          <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div className="bg-white/[0.05] border border-white/10 rounded-3xl px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs shadow-[0_4px_24px_rgba(217,70,239,0.08)]">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-bold text-white text-sm">{activeProfile.name}</span>
               <span
-                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
+                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
                   activeProfile.gender === 'female'
-                    ? 'bg-rose-500/20 text-rose-300'
-                    : 'bg-blue-500/20 text-blue-300'
+                    ? 'bg-rose-400/20 text-rose-200'
+                    : 'bg-sky-400/20 text-sky-200'
                 }`}
               >
                 {activeProfile.gender === 'female' ? '坤造' : '乾造'}
@@ -204,7 +204,7 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
                 <select
                   value={activeProfile.id}
                   onChange={(e) => setActiveProfile(e.target.value)}
-                  className="ml-1 bg-slate-950 border border-slate-700 text-purple-300 text-xs rounded-md px-2 py-1 focus:outline-none"
+                  className="ml-1 bg-[#241a45] border border-white/15 text-pink-200 text-xs rounded-full px-3 py-1 focus:outline-none focus:border-pink-300"
                 >
                   {profiles.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -226,16 +226,16 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
 
         {/* 今日免費速覽（命盤類服務：既有引擎已算出的關鍵指標） */}
         {service !== 'tarot' && snapshot.length > 0 && (
-          <div className="bg-gradient-to-r from-purple-950/60 via-slate-900 to-amber-950/40 border border-purple-500/40 rounded-2xl p-4 shadow-lg">
+          <div className="bg-gradient-to-r from-fuchsia-400/15 via-[#241a45] to-amber-300/10 border border-fuchsia-300/30 rounded-3xl p-4 sm:p-5 shadow-lg">
             <h2 className="text-sm font-bold text-white">今日免費速覽 · {todayLabel}</h2>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-violet-200/60 mt-0.5">
               以下為依你的出生資料即時運算的關鍵指標，免費提供、無需註冊。
             </p>
             <div className="flex flex-wrap gap-2 mt-3">
               {snapshot.map((item) => (
                 <span
                   key={item.label}
-                  className="px-3 py-1.5 rounded-full bg-slate-950/70 border border-slate-700 text-xs"
+                  className="px-3 py-1.5 rounded-full bg-[#17102e]/80 border border-white/15 text-xs"
                 >
                   <span className="text-slate-400">{item.label}：</span>
                   <strong className="text-amber-300">{item.value}</strong>
@@ -251,32 +251,32 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
             (ziweiChartData ? (
               <ZiweiChart data={ziweiChartData} />
             ) : (
-              <div className="p-8 text-center bg-slate-900 rounded-xl border border-slate-800">計算紫微命盤中...</div>
+              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">計算紫微命盤中...</div>
             ))}
           {service === 'bazi' &&
             (baziChartData ? (
               <BaziCard data={baziChartData} />
             ) : (
-              <div className="p-8 text-center bg-slate-900 rounded-xl border border-slate-800">計算八字命盤中...</div>
+              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">計算八字命盤中...</div>
             ))}
           {service === 'astrology' &&
             (westernChartData ? (
               <AstrologyChart data={westernChartData} />
             ) : (
-              <div className="p-8 text-center bg-slate-900 rounded-xl border border-slate-800">計算西洋星盤中...</div>
+              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">計算西洋星盤中...</div>
             ))}
           {service === 'life-number' &&
             (numerologyChartData ? (
               <NumerologyCard data={numerologyChartData} />
             ) : (
-              <div className="p-8 text-center bg-slate-900 rounded-xl border border-slate-800">計算生命靈數中...</div>
+              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">計算生命靈數中...</div>
             ))}
           {service === 'tarot' && <TarotModule />}
         </div>
 
         {/* 換一組出生資料（命盤類服務） */}
         {service !== 'tarot' && (
-          <details className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
+          <details className="bg-white/[0.05] border border-white/10 rounded-3xl p-4 sm:p-5">
             <summary className="text-sm font-bold text-white cursor-pointer">
               不是你的命盤？換一組出生資料重新測算
             </summary>
@@ -287,7 +287,7 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
         )}
 
         {/* 免費 → 完整報告引導（不改收費、不寫價格） */}
-        <div className="bg-gradient-to-r from-purple-950/60 via-slate-900 to-amber-950/40 border border-purple-500/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+        <div className="bg-gradient-to-r from-fuchsia-400/15 via-[#241a45] to-amber-300/10 border border-fuchsia-300/30 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
           <div>
             <h2 className="text-sm sm:text-base font-bold text-white">
               {service === 'tarot'
@@ -301,14 +301,14 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0">
             <Link
               href="/?tab=fourteenDimensions"
-              className="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-purple-900/30"
+              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-400 hover:to-violet-400 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-md shadow-fuchsia-500/30"
             >
               <span>看 14 維度全景報告</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </Link>
             <Link
               href="/?tab=interpretation"
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
+              className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"
             >
               <span>四合一深層解盤</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -318,19 +318,19 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
 
         {/* 其他服務互連 */}
         <div>
-          <h2 className="text-sm font-bold text-white mb-3">其他免費測算</h2>
+          <h2 className="text-base font-extrabold text-white mb-3 flex items-center gap-2"><span className="twinkle text-pink-300" aria-hidden="true">✦</span>其他免費測算<span className="twinkle text-amber-200" aria-hidden="true">✦</span></h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {SERVICE_ORDER.filter((key) => key !== service).map((key) => (
               <Link
                 key={key}
                 href={SERVICES[key].href}
-                className="block bg-slate-900/80 border border-slate-800 hover:border-purple-500/60 rounded-2xl p-4 transition group"
+                className="block bg-white/[0.05] border border-white/10 hover:border-pink-300/50 rounded-3xl p-4 transition group shadow-[0_4px_20px_rgba(217,70,239,0.06)] hover:shadow-[0_8px_28px_rgba(217,70,239,0.14)]"
               >
-                <div className="text-sm font-bold text-white group-hover:text-purple-200">
+                <div className="text-sm font-bold text-white group-hover:text-pink-200">
                   {SERVICES[key].label}
                 </div>
                 <p className="text-[11px] text-slate-400 mt-1">{SERVICES[key].tagline}</p>
-                <span className="text-[11px] text-purple-400 font-semibold mt-2 inline-flex items-center gap-0.5">
+                <span className="text-[11px] text-pink-300 font-semibold mt-2 inline-flex items-center gap-0.5">
                   免費測算 <ChevronRight className="w-3 h-3" />
                 </span>
               </Link>
