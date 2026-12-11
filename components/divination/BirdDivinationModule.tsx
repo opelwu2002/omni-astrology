@@ -8,7 +8,6 @@
 import React, { useState } from 'react';
 import { BIRD_LOTS, BirdLot } from '@/data/divinationData';
 import {
-  Feather,
   Sparkles,
   Compass,
   AlertOctagon,
@@ -57,7 +56,11 @@ export default function BirdDivinationModule() {
         <div>
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-bold text-white flex items-center gap-2">
-              <Feather className="w-4 h-4 text-emerald-400" />
+              <img
+                src="/mascots/divination-bird.webp"
+                alt="文鳥吉祥物叼金籤"
+                className="w-6 h-6 rounded-lg object-cover shrink-0"
+              />
               <span>正統民俗文鳥鳥卦・神鳥銜籤解惑</span>
             </h4>
             <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
