@@ -20,7 +20,7 @@ import {
 
 export default function BirdDivinationModule() {
   const [isPicking, setIsPicking] = useState(false);
-  const [birdState, setBirdState] = useState<'perched' | 'hopping' | 'holding'>('perched');
+  const [birdState, setBirdState] = useState<'perched' | 'hopping' | 'pecking' | 'holding'>('perched');
   const [drawnLot, setDrawnLot] = useState<BirdLot | null>(null);
 
   // 重置回到等待手動點擊觸發的初始盲盒狀態 (不自動抽籤)
@@ -35,18 +35,23 @@ export default function BirdDivinationModule() {
     setDrawnLot(null);
     setBirdState('hopping');
 
-    // 動畫 1: 文鳥出籠跳躍
+    // 動畫 1: 文鳥出籠跳向籤筒
+    setTimeout(() => {
+      setBirdState('pecking'); // 低頭快速啄 3 次挑籤
+    }, 500);
+
+    // 動畫 2: 金籤浮現、文鳥叼起籤詩
     setTimeout(() => {
       setBirdState('holding'); // 叼起籤詩
-    }, 700);
+    }, 1300);
 
-    // 動畫 2: 交付籤詩
+    // 動畫 3: 交付籤詩
     setTimeout(() => {
       const randomLot = BIRD_LOTS[Math.floor(Math.random() * BIRD_LOTS.length)];
       setDrawnLot(randomLot);
       setIsPicking(false);
       setBirdState('perched');
-    }, 1400);
+    }, 1800);
   };
 
   return (
@@ -113,47 +118,38 @@ export default function BirdDivinationModule() {
               <div className="w-16 h-1.5 bg-amber-800 rounded-full mt-1"></div>
             </div>
 
-            {/* 中間：活靈活現的白文鳥 (支援獨立點擊與 Hover 特效) */}
+            {/* 中間：吉祥物文鳥 (支援獨立點擊與 Hover 特效；啄籤時做低頭啄 3 次動畫) */}
             <div
               className={`transition-all duration-500 ease-out transform flex flex-col items-center group-hover:drop-shadow-[0_0_12px_rgba(52,211,153,0.4)] ${
                 birdState === 'hopping'
                   ? 'translate-x-12 -translate-y-6 scale-110'
+                  : birdState === 'pecking'
+                  ? 'translate-x-14 translate-y-1 scale-110'
                   : birdState === 'holding'
                   ? 'translate-x-16 translate-y-2'
                   : 'translate-x-0 translate-y-0 group-hover:scale-105'
               }`}
             >
-              {/* 白文鳥 SVG 擬真向量圖標 */}
+              {/* 文鳥吉祥物圖 */}
               <div className="relative">
-                <svg
-                  className="w-16 h-16 drop-shadow-lg"
-                  viewBox="0 0 64 64"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  {/* 鳥身 (雪白) */}
-                  <ellipse cx="32" cy="36" rx="16" ry="14" fill="#F8FAFC" />
-                  {/* 鳥頭 */}
-                  <circle cx="42" cy="24" r="10" fill="#F8FAFC" />
-                  {/* 招牌紅喙 */}
-                  <polygon points="50,23 60,26 50,29" fill="#F43F5E" />
-                  {/* 紅眼眶與靈性黑眼珠 */}
-                  <circle cx="43" cy="22" r="3.5" fill="#FB7185" />
-                  <circle cx="43" cy="22" r="1.8" fill="#0F172A" />
-                  <circle cx="43.5" cy="21.5" r="0.6" fill="#FFFFFF" />
-                  {/* 翅膀線條 */}
-                  <path
-                    d="M20 32 Q 28 42 34 34"
-                    stroke="#CBD5E1"
-                    strokeWidth="2"
-                    fill="none"
-                  />
-                  {/* 尾羽 */}
-                  <polygon points="18,38 8,46 16,34" fill="#E2E8F0" />
-                  {/* 小粉紅爪 */}
-                  <line x1="28" y1="48" x2="28" y2="54" stroke="#F43F5E" strokeWidth="2" />
-                  <line x1="36" y1="48" x2="36" y2="54" stroke="#F43F5E" strokeWidth="2" />
-                </svg>
+                <img
+                  src="/mascots/divination-bird.webp"
+                  alt="文鳥吉祥物"
+                  className={`w-20 h-20 rounded-2xl object-cover drop-shadow-lg ${
+                    birdState === 'pecking' ? 'animate-bird-peck' : ''
+                  }`}
+                />
+
+                {/* 啄籤挑中後：金籤從籤筒浮現、文鳥叼住（停留一下再顯示結果） */}
+                {birdState === 'holding' && (
+                  <div className="absolute -top-7 right-[-14px] animate-lot-rise">
+                    <div className="px-2 py-1 bg-gradient-to-b from-amber-200 to-amber-400 border border-amber-600 rounded-md shadow-lg shadow-amber-500/40 rotate-12">
+                      <span className="text-[10px] font-black text-amber-900 whitespace-nowrap">
+                        金籤
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 {/* 嘴裡叼著的木籤 (銜籤狀態顯示) */}
                 {(birdState === 'holding' || isPicking) && (
@@ -163,6 +159,8 @@ export default function BirdDivinationModule() {
               <span className="text-[10px] text-emerald-300 font-mono mt-1">
                 {birdState === 'hopping'
                   ? '跳向籤筒...'
+                  : birdState === 'pecking'
+                  ? '啄啄啄…正在挑籤！'
                   : birdState === 'holding'
                   ? '銜取神籤！'
                   : '點我抽籤'}
