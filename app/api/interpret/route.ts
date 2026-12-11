@@ -55,12 +55,18 @@ function deriveElementScoresFromChart(params: {
   };
   addFromElementText(params.dayMasterElement, 3);
   addFromElementText(params.mingStarElement, 2);
-  const sunElem = SIGN_ELEMENT_MAP[params.sunSignElement];
-  if (sunElem) scores[sunElem] += 1.5;
-  const moonElem = SIGN_ELEMENT_MAP[params.moonSignElement];
-  if (moonElem) scores[moonElem] += 1;
-  const risingElem = SIGN_ELEMENT_MAP[params.risingSignElement];
-  if (risingElem) scores[risingElem] += 1;
+  // 星座元素可能是複合值（如處女座「風象/土象」），權重均分
+  const addFromSignText = (text: string, weight: number) => {
+    const found = (['火象', '土象', '風象', '水象'] as const).filter((t) =>
+      text.includes(t)
+    );
+    if (found.length === 0) return;
+    const per = weight / found.length;
+    for (const t of found) scores[SIGN_ELEMENT_MAP[t]] += per;
+  };
+  addFromSignText(params.sunSignElement, 1.5);
+  addFromSignText(params.moonSignElement, 1);
+  addFromSignText(params.risingSignElement, 1);
   return scores;
 }
 
