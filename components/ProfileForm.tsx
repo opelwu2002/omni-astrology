@@ -144,24 +144,24 @@ export default function ProfileForm() {
   };
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl backdrop-blur-md text-slate-100">
+    <div className="bg-white/[0.05] border border-white/10 rounded-3xl p-4 sm:p-6 shadow-[0_8px_32px_rgba(217,70,239,0.10)] backdrop-blur-md text-[#f6f1fb]">
       {/* 表單頂部 */}
-      <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-800">
+      <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/30">
+          <div className="p-2.5 rounded-2xl bg-pink-400/20 text-pink-300 border border-pink-300/30">
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-bold text-white tracking-wide">
               時空召喚儀式命盤建立
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-violet-200/60">
               雙向星軌齒輪校準・即時連動生命靈數與真太陽時
             </p>
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950 border border-purple-500/30 text-purple-300 text-xs font-mono">
+        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#17102e] border border-fuchsia-300/30 text-fuchsia-200 text-xs font-mono">
           <RotateCw className="w-3.5 h-3.5 text-amber-400 animate-spin" />
           <span>儀式能量場同步中</span>
         </div>
@@ -169,9 +169,9 @@ export default function ProfileForm() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         {/* 左側：時空召喚儀式儀表 (SVG 雙向旋轉齒輪與 Counter 動態滾動數字) */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center p-3 bg-slate-950/70 rounded-2xl border border-slate-800/80 relative overflow-hidden">
+        <div className="lg:col-span-5 flex flex-col items-center justify-center p-3 bg-[#17102e]/70 rounded-3xl border border-white/10 relative overflow-hidden">
           {/* 背景星光霓虹 */}
-          <div className="absolute w-40 h-40 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute w-40 h-40 bg-fuchsia-400/15 rounded-full blur-3xl pointer-events-none" />
           <div className="absolute w-32 h-32 bg-amber-500/10 rounded-full blur-2xl pointer-events-none" />
 
           {/* SVG 齒輪軌跡儀表盤 */}
@@ -291,8 +291,8 @@ export default function ProfileForm() {
             </motion.div>
 
             {/* 3. 中央主命數核心 (Counter Animation 彈跳滾動數字) */}
-            <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-purple-900/90 via-slate-900 to-indigo-950/90 border-2 border-purple-500/60 shadow-[0_0_25px_rgba(168,85,247,0.4)] flex flex-col items-center justify-center text-center backdrop-blur-xl">
-              <span className="text-[10px] uppercase tracking-wider text-purple-300 font-semibold">
+            <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-fuchsia-900/90 via-[#241a45] to-violet-950/90 border-2 border-fuchsia-300/50 shadow-[0_0_25px_rgba(217,70,239,0.35)] flex flex-col items-center justify-center text-center backdrop-blur-xl">
+              <span className="text-[10px] uppercase tracking-wider text-fuchsia-200 font-semibold">
                 DESTINY
               </span>
 
@@ -310,17 +310,17 @@ export default function ProfileForm() {
                   }}
                   className="my-0.5"
                 >
-                  <span className="text-3xl sm:text-4xl font-black font-mono bg-gradient-to-r from-amber-300 via-pink-200 to-purple-300 bg-clip-text text-transparent">
+                  <span className="text-3xl sm:text-4xl font-black font-mono bg-gradient-to-r from-amber-200 via-pink-200 to-violet-300 bg-clip-text text-transparent">
                     {destinyNumber}
                   </span>
                 </motion.div>
               </AnimatePresence>
 
-              <span className="text-[9px] text-slate-400">生命主命數</span>
+              <span className="text-[9px] text-violet-200/60">生命主命數</span>
             </div>
           </div>
 
-          <p className="text-[11px] text-slate-400 mt-2 text-center">
+          <p className="text-[11px] text-violet-200/60 mt-2 text-center">
             外圈西洋黃道 ↺ 內圈紫微地支 ↻
           </p>
         </div>
@@ -331,8 +331,8 @@ export default function ProfileForm() {
             {/* 姓名與性別 */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-purple-400" />
+                <label className="block text-xs font-medium text-violet-100 mb-1.5 flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-pink-300" />
                   姓名或稱謂
                 </label>
                 <input
@@ -341,20 +341,20 @@ export default function ProfileForm() {
                   placeholder="例：王小明"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-slate-950/80 border border-slate-700/80 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition"
+                  className="w-full bg-white/[0.06] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white placeholder-violet-200/40 focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-300/40 transition"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">生理性別</label>
-                <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/80 rounded-lg border border-slate-700/80">
+                <label className="block text-xs font-medium text-violet-100 mb-1.5">生理性別</label>
+                <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#17102e]/80 rounded-full border border-white/10">
                   <button
                     type="button"
                     onClick={() => setGender('female')}
-                    className={`py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${
+                    className={`py-1.5 text-xs font-medium rounded-full transition cursor-pointer ${
                       gender === 'female'
-                        ? 'bg-purple-600 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-sm'
+                        : 'text-violet-200/60 hover:text-white'
                     }`}
                   >
                     坤造 (女)
@@ -362,10 +362,10 @@ export default function ProfileForm() {
                   <button
                     type="button"
                     onClick={() => setGender('male')}
-                    className={`py-1.5 text-xs font-medium rounded-md transition cursor-pointer ${
+                    className={`py-1.5 text-xs font-medium rounded-full transition cursor-pointer ${
                       gender === 'male'
-                        ? 'bg-purple-600 text-white shadow-sm'
-                        : 'text-slate-400 hover:text-slate-200'
+                        ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-sm'
+                        : 'text-violet-200/60 hover:text-white'
                     }`}
                   >
                     乾造 (男)
@@ -377,8 +377,8 @@ export default function ProfileForm() {
             {/* 出生年月日與時間 */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-purple-400" />
+                <label className="block text-xs font-medium text-violet-100 mb-1.5 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-pink-300" />
                   出生國曆日期 (觸發齒輪與靈數)
                 </label>
                 <input
@@ -386,13 +386,13 @@ export default function ProfileForm() {
                   required
                   value={birthDate}
                   onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full bg-slate-950/80 border border-slate-700/80 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition [color-scheme:dark]"
+                  className="w-full bg-white/[0.06] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-300/40 transition [color-scheme:dark]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5 flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-purple-400" />
+                <label className="block text-xs font-medium text-violet-100 mb-1.5 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-pink-300" />
                   出生時間 (24小時制)
                 </label>
                 <input
@@ -401,7 +401,7 @@ export default function ProfileForm() {
                   step="60"
                   value={birthTime}
                   onChange={(e) => setBirthTime(e.target.value)}
-                  className="w-full bg-slate-950/80 border border-slate-700/80 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition [color-scheme:dark]"
+                  className="w-full bg-white/[0.06] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-300/40 transition [color-scheme:dark]"
                 />
               </div>
             </div>
@@ -409,14 +409,14 @@ export default function ProfileForm() {
             {/* 出生地點快速選擇 */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-slate-300 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-purple-400" />
+                <label className="text-xs font-medium text-violet-100 flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-pink-300" />
                   出生地點與真太陽時經度
                 </label>
                 <button
                   type="button"
                   onClick={() => setIsCustomLocation(!isCustomLocation)}
-                  className="text-xs text-purple-400 hover:text-purple-300 transition underline underline-offset-2 cursor-pointer"
+                  className="text-xs text-pink-300 hover:text-pink-200 transition underline underline-offset-2 cursor-pointer"
                 >
                   {isCustomLocation ? '切換回常用城市' : '自訂精確經緯度'}
                 </button>
@@ -426,7 +426,7 @@ export default function ProfileForm() {
                 <select
                   value={selectedCityName}
                   onChange={(e) => handleCityChange(e.target.value)}
-                  className="w-full bg-slate-950/80 border border-slate-700/80 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 transition"
+                  className="w-full bg-white/[0.06] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-300/40 transition"
                 >
                   {DEFAULT_CITIES.map((city) => (
                     <option key={city.name} value={city.name} className="bg-slate-900 text-white">
@@ -437,21 +437,21 @@ export default function ProfileForm() {
                 </select>
               ) : (
                 /* 自訂經緯度介面 */
-                <div className="p-3 bg-slate-950/90 rounded-xl border border-purple-500/30 space-y-3">
+                <div className="p-3 bg-[#17102e]/90 rounded-2xl border border-fuchsia-300/30 space-y-3">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">地點名稱</label>
+                      <label className="block text-[11px] text-violet-200/60 mb-1">地點名稱</label>
                       <input
                         type="text"
                         value={customLocation.name}
                         onChange={(e) =>
                           setCustomLocation({ ...customLocation, name: e.target.value })
                         }
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                        className="w-full bg-white/[0.06] border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">時區 (IANA)</label>
+                      <label className="block text-[11px] text-violet-200/60 mb-1">時區 (IANA)</label>
                       <input
                         type="text"
                         value={customLocation.timezone}
@@ -459,14 +459,14 @@ export default function ProfileForm() {
                         onChange={(e) =>
                           setCustomLocation({ ...customLocation, timezone: e.target.value })
                         }
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                        className="w-full bg-white/[0.06] border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">
+                      <label className="block text-[11px] text-violet-200/60 mb-1">
                         經度 (東經為正，西經為負)
                       </label>
                       <input
@@ -479,11 +479,11 @@ export default function ProfileForm() {
                             longitude: parseFloat(e.target.value) || 0,
                           })
                         }
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                        className="w-full bg-white/[0.06] border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] text-slate-400 mb-1">
+                      <label className="block text-[11px] text-violet-200/60 mb-1">
                         緯度 (北緯為正，南緯為負)
                       </label>
                       <input
@@ -496,7 +496,7 @@ export default function ProfileForm() {
                             latitude: parseFloat(e.target.value) || 0,
                           })
                         }
-                        className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                        className="w-full bg-white/[0.06] border border-white/15 rounded-xl px-2.5 py-1.5 text-xs text-white"
                       />
                     </div>
                   </div>
@@ -507,7 +507,7 @@ export default function ProfileForm() {
             {/* 提交按鈕 */}
             <button
               type="submit"
-              className="w-full py-2.5 px-4 bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white font-bold text-sm rounded-xl shadow-lg shadow-purple-900/40 flex items-center justify-center gap-2 transition duration-150 cursor-pointer"
+              className="w-full py-3 px-4 bg-gradient-to-r from-pink-500 via-fuchsia-500 to-violet-500 hover:from-pink-400 hover:via-fuchsia-400 hover:to-violet-400 text-white font-bold text-sm rounded-full shadow-lg shadow-fuchsia-500/30 flex items-center justify-center gap-2 transition duration-150 cursor-pointer"
             >
               {isSuccess ? (
                 <>
