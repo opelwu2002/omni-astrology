@@ -60,6 +60,107 @@ function getElementStatus(elementScores: Record<string, number>) {
 }
 
 /**
+ * 五行鍵名（與 bazi.elementScores 的鍵一致）
+ */
+export type FiveElementKey = 'wood' | 'fire' | 'earth' | 'metal' | 'water';
+
+export interface ElementScores {
+  wood: number;
+  fire: number;
+  earth: number;
+  metal: number;
+  water: number;
+}
+
+/**
+ * 找出五行中最弱的元素（年度運勢推導的共同輸入）
+ */
+export function getWeakestElement(elementScores: ElementScores): FiveElementKey {
+  const entries = Object.entries(elementScores) as [FiveElementKey, number][];
+  let weakest: FiveElementKey = 'earth';
+  let minScore = Infinity;
+  for (const [el, score] of entries) {
+    if (score < minScore) {
+      minScore = score;
+      weakest = el;
+    }
+  }
+  return weakest;
+}
+
+/**
+ * 未來三年流年運勢分數（2026/2027/2028）——全站唯一推導來源。
+ * 以命盤最弱五行為調候依據：基底分 82/88/85，再依最弱五行與流年天干地支生剋加減，
+ * 最後夾限在合理區間。14 維度報告的年度運勢、/api/interpret 的三年曲線與
+ * 三年戰略白皮書共用此函數，不再各自寫死分數。
+ */
+export function deriveAnnualForecastScores(
+  weakElem: FiveElementKey | string
+): { year: number; score: number }[] {
+  let base2026 = 82;
+  let base2027 = 88;
+  let base2028 = 85;
+
+  // 五行調候生剋
+  if (weakElem === 'fire') {
+    base2026 += 8; // 丙午旺火大助
+    base2027 += 6;
+  } else if (weakElem === 'water') {
+    base2026 -= 4; // 丙午火沖，需低調沉澱
+    base2028 += 8; // 戊申金水漸旺
+  } else if (weakElem === 'metal') {
+    base2028 += 9; // 申金相生
+  } else if (weakElem === 'earth') {
+    base2027 += 8; // 丁未燥土相助
+  }
+
+  return [
+    { year: 2026, score: Math.min(96, Math.max(70, base2026)) },
+    { year: 2027, score: Math.min(97, Math.max(72, base2027)) },
+    { year: 2028, score: Math.min(95, Math.max(74, base2028)) },
+  ];
+}
+
+/**
+ * 四維能量分數（溝通力／執行力／創造力／抗壓性）——由命盤五行分數推導。
+ * 對應關係沿用本站既有五行邏輯（木火主外向生發、金水主內斂沉著）：
+ * - 溝通力：木（生發表達）為主、火（熱情外放）為輔
+ * - 執行力：土（穩定承載）為主、金（決斷落實）為輔
+ * - 創造力：木（生發想像）為主、水（靈感流動）為輔
+ * - 抗壓性：水（柔韌調節）為主、土（厚重承載）為輔
+ * 換算方式：先以各元素佔比計分（均值 20% 對應 62 分，佔比每差 10% 加減 11 分），
+ * 每個元素先加 0.5 平滑值避免單一元素為零時分數觸底，最後夾限 45–95 分。
+ */
+export function deriveFourDimensionalEnergy(elementScores: ElementScores): {
+  communication: number;
+  execution: number;
+  creativity: number;
+  resilience: number;
+} {
+  const smoothed: ElementScores = {
+    wood: elementScores.wood + 0.5,
+    fire: elementScores.fire + 0.5,
+    earth: elementScores.earth + 0.5,
+    metal: elementScores.metal + 0.5,
+    water: elementScores.water + 0.5,
+  };
+  const total =
+    smoothed.wood + smoothed.fire + smoothed.earth + smoothed.metal + smoothed.water;
+  const share = (v: number) => (total > 0 ? v / total : 0.2);
+  const toScore = (s: number) =>
+    Math.max(45, Math.min(95, Math.round(62 + (s - 0.2) * 110)));
+  const blend = (a: number, b: number, wa: number) =>
+    toScore(share(a) * wa + share(b) * (1 - wa));
+
+  return {
+    communication: blend(smoothed.wood, smoothed.fire, 0.6),
+    execution: blend(smoothed.earth, smoothed.metal, 0.6),
+    creativity: blend(smoothed.wood, smoothed.water, 0.6),
+    resilience: blend(smoothed.water, smoothed.earth, 0.5),
+  };
+}
+
+/**
  * 查找紫微斗數指定名稱的宮位
  */
 function findPalace(ziwei: ZiweiChartData, palaceName: string) {
@@ -536,29 +637,8 @@ export function calculateFourteenDimensionsReport(
   // 14. 未來三年流年運勢與正念心咒 (annual_forecast)
   // ==========================================
   // 2026 丙午火年、2027 丁未火土年、2028 戊申土金年
-  // 計算年運分數
-  let base2026 = 82;
-  let base2027 = 88;
-  let base2028 = 85;
-
-  // 五行調候生剋
-  if (weakElem === 'fire') {
-    base2026 += 8; // 丙午旺火大助
-    base2027 += 6;
-  } else if (weakElem === 'water') {
-    base2026 -= 4; // 丙午火沖，需低調沉澱
-    base2028 += 8; // 戊申金水漸旺
-  } else if (weakElem === 'metal') {
-    base2028 += 9; // 申金相生
-  } else if (weakElem === 'earth') {
-    base2027 += 8; // 丁未燥土相助
-  }
-
-  const next3YearsCurve = [
-    { year: 2026, score: Math.min(96, Math.max(70, base2026)) },
-    { year: 2027, score: Math.min(97, Math.max(72, base2027)) },
-    { year: 2028, score: Math.min(95, Math.max(74, base2028)) },
-  ];
+  // 年運分數以最弱五行調候推導，與 /api/interpret 共用 deriveAnnualForecastScores
+  const next3YearsCurve = deriveAnnualForecastScores(weakElem);
 
   const keyMonths = [
     '2026年 4月、9月（天德貴人相助，突破瓶頸關鍵月）',
@@ -845,15 +925,23 @@ export function generateThreeYearStrategicDossier(params: {
   sunSign: string;
   destinyNumber: number;
   profileName: string;
+  // 命盤最弱五行（由呼叫端依五行分數推導傳入；未傳入時以土為中性預設）。
+  // 三年分數一律以此經 deriveAnnualForecastScores 推導，與 14 維度報告及
+  // /api/interpret 的三年曲線共用同一套公式，不再寫死 87/93/89。
+  weakElem?: string;
 }) {
   const cleanDayMaster = formatDayMaster(params.dayMaster);
   const { mingMajorStar, sunSign, destinyNumber, profileName } = params;
+  const annualScores = deriveAnnualForecastScores(params.weakElem || 'earth');
+  const score2026 = annualScores[0].score;
+  const score2027 = annualScores[1].score;
+  const score2028 = annualScores[2].score;
 
   // 2026 丙午年
   const dossier2026 = {
     year: 2026,
     yearGanZhi: '2026 丙午年（歲次丙午・赤馬烈火）',
-    score: 87,
+    score: score2026,
     trend: '浴火破局・資產重組與權力邊界劃分年',
     astrologicalTheme: `【2026 丙午年天時大勢與底層能量基調】：
 2026 歲次丙午，天干丙火坐午火帝旺，五行納音天河水，實為「外烈火而內藏玄機」之激烈重塑年份。紫微斗數流年四化為【天同化祿、天機化權、文昌化科、廉貞化忌】。廉貞在午宮化忌，天象上帶來極其強烈的人心浮動、合約條款隱患、稅務法規嚴查與合夥人暗流；然而天同化祿與天機化權，又為具備敏銳洞察力的創業者與專業人士提供了「用智慧槓桿撬動重型資產」的罕見機遇。
@@ -896,7 +984,7 @@ export function generateThreeYearStrategicDossier(params: {
   const dossier2027 = {
     year: 2027,
     yearGanZhi: '2027 丁未年（歲次丁未・紅羊納福）',
-    score: 93,
+    score: score2027,
     trend: '大展宏圖・名利共振與資產定錨大年',
     astrologicalTheme: `【2027 丁未年天時大勢與底層能量基調】：
 歲次丁未，丁火柔順而內蘊文明之光，未土為木庫、含丁火乙木己土，五行納音天河水。紫微流年四化為【太陰化祿、天同化權、天機化科、巨門化忌】。
@@ -940,7 +1028,7 @@ export function generateThreeYearStrategicDossier(params: {
   const dossier2028 = {
     year: 2028,
     yearGanZhi: '2028 戊申年（歲次戊申・黃猴得金）',
-    score: 89,
+    score: score2028,
     trend: '沉潛守成・幕後操盤與心靈晉階年',
     astrologicalTheme: `【2028 戊申年天時大勢與底層能量基調】：
 歲次戊申，天干戊土厚重高聳，地支申金為壬水之長生、庚金之本氣，五行納音大驛土。經歷了前兩年的烈火與整合，2028 年進入「萬物歸根、乾坤定局」之歷史階段。
