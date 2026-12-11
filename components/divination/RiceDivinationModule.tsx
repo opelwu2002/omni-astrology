@@ -13,7 +13,6 @@ import {
   Eye,
   AlertCircle,
   CheckCircle2,
-  Compass,
   ArrowRight,
 } from 'lucide-react';
 
@@ -107,7 +106,11 @@ export default function RiceDivinationModule() {
         <div>
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-bold text-white flex items-center gap-2">
-              <Compass className="w-4 h-4 text-indigo-400" />
+              <img
+                src="/mascots/divination-rice.webp"
+                alt="米粒小仙子吉祥物"
+                className="w-6 h-6 rounded-lg object-cover shrink-0"
+              />
               <span>正統易經米卦・五穀通靈陰陽推演</span>
             </h4>
             <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-bold">
