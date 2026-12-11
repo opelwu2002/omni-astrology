@@ -8,10 +8,15 @@ declare module 'lunar-javascript' {
       minute: number,
       second: number
     ): Solar;
+    static fromYmd(year: number, month: number, day: number): Solar;
     getLunar(): Lunar;
+    toYmd(): string;
   }
 
   export class Lunar {
+    // 農曆轉國曆用：month 傳負數表示閏月（例：Lunar.fromYmd(2020, -4, 2) 為閏四月初二）
+    static fromYmd(year: number, month: number, day: number): Lunar;
+    getSolar(): Solar;
     getEightChar(): EightChar;
     getYearGan(): string;
     getYearZhi(): string;
