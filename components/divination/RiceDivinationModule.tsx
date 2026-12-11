@@ -16,6 +16,42 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
+// 抓米動畫：金色米粒從上方落下聚攏（固定位置／延遲，保證每次重播一致）
+const GRAIN_SPECS = [
+  { left: '12%', delay: 0, drift: -6 },
+  { left: '24%', delay: 90, drift: 4 },
+  { left: '36%', delay: 180, drift: -3 },
+  { left: '48%', delay: 60, drift: 6 },
+  { left: '60%', delay: 150, drift: -5 },
+  { left: '72%', delay: 30, drift: 3 },
+  { left: '84%', delay: 210, drift: -4 },
+  { left: '30%', delay: 240, drift: 5 },
+  { left: '55%', delay: 120, drift: -6 },
+  { left: '78%', delay: 270, drift: 4 },
+];
+
+function GrabbingGrains({ grabKey }: { grabKey: number }) {
+  return (
+    <div
+      key={grabKey}
+      className="absolute inset-0 overflow-hidden pointer-events-none"
+      aria-hidden="true"
+    >
+      {GRAIN_SPECS.map((g, i) => (
+        <span
+          key={i}
+          className="absolute top-0 w-1.5 h-2.5 rounded-full bg-gradient-to-b from-amber-200 to-amber-500 shadow animate-rice-fall"
+          style={{
+            left: g.left,
+            animationDelay: `${g.delay}ms`,
+            '--rice-drift': `${g.drift}px`,
+          } as React.CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function RiceDivinationModule() {
   const [isCasting, setIsCasting] = useState(false);
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
@@ -23,6 +59,9 @@ export default function RiceDivinationModule() {
   const [b2, setB2] = useState<number | null>(null);
   const [b3, setB3] = useState<number | null>(null);
   const [result, setResult] = useState<HexagramRiceResult | null>(null);
+  // 正在抓米的碗（抓米動畫播放中）與動畫重播 key
+  const [grabbingBowl, setGrabbingBowl] = useState<1 | 2 | 3 | null>(null);
+  const [grabKey, setGrabKey] = useState(0);
 
   // 完全清空狀態回到初始等待狀態 (絕不自動抓米)
   const handleReset = () => {
@@ -32,35 +71,51 @@ export default function RiceDivinationModule() {
     setB2(null);
     setB3(null);
     setResult(null);
+    setGrabbingBowl(null);
   };
 
-  // 手動依序抓取每一把米
+  // 手動依序抓取每一把米：先播 0.8 秒「米粒落下、聚攏」動畫，再定數
   const handleGrabBowl = (bowlIndex?: 1 | 2 | 3) => {
-    if (isCasting) return;
+    if (isCasting || grabbingBowl) return;
 
     // 若當前 step 0：抓第一把米【上卦】
     if (step === 0 || bowlIndex === 1) {
-      const num1 = Math.floor(Math.random() * 38) + 10;
-      setB1(num1);
-      setStep(1);
+      setGrabbingBowl(1);
+      setGrabKey((k) => k + 1);
+      setTimeout(() => {
+        const num1 = Math.floor(Math.random() * 38) + 10;
+        setB1(num1);
+        setStep(1);
+        setGrabbingBowl(null);
+      }, 800);
       return;
     }
 
     // 若當前 step 1：抓第二把米【下卦】
     if (step === 1 || bowlIndex === 2) {
-      const num2 = Math.floor(Math.random() * 38) + 10;
-      setB2(num2);
-      setStep(2);
+      setGrabbingBowl(2);
+      setGrabKey((k) => k + 1);
+      setTimeout(() => {
+        const num2 = Math.floor(Math.random() * 38) + 10;
+        setB2(num2);
+        setStep(2);
+        setGrabbingBowl(null);
+      }, 800);
       return;
     }
 
     // 若當前 step 2：抓第三把米【動爻】並推算六十四卦
     if (step === 2 || bowlIndex === 3) {
-      const num3 = Math.floor(Math.random() * 26) + 10;
-      setB3(num3);
-      const hex = calculateRiceHexagram(b1 || 24, b2 || 32, num3);
-      setResult(hex);
-      setStep(3);
+      setGrabbingBowl(3);
+      setGrabKey((k) => k + 1);
+      setTimeout(() => {
+        const num3 = Math.floor(Math.random() * 26) + 10;
+        setB3(num3);
+        const hex = calculateRiceHexagram(b1 || 24, b2 || 32, num3);
+        setResult(hex);
+        setStep(3);
+        setGrabbingBowl(null);
+      }, 800);
       return;
     }
 
@@ -70,29 +125,38 @@ export default function RiceDivinationModule() {
     }
   };
 
-  // 一鍵連抓便利通道
+  // 一鍵連抓便利通道：每把米各播 0.7 秒落米動畫再定數
   const handleAutoCast = () => {
     handleReset();
     setIsCasting(true);
 
-    const num1 = Math.floor(Math.random() * 38) + 10;
-    setB1(num1);
-    setStep(1);
-
+    setGrabbingBowl(1);
+    setGrabKey((k) => k + 1);
     setTimeout(() => {
-      const num2 = Math.floor(Math.random() * 38) + 10;
-      setB2(num2);
-      setStep(2);
+      const num1 = Math.floor(Math.random() * 38) + 10;
+      setB1(num1);
+      setStep(1);
+      setGrabbingBowl(2);
+      setGrabKey((k) => k + 1);
 
       setTimeout(() => {
-        const num3 = Math.floor(Math.random() * 26) + 10;
-        setB3(num3);
-        const hex = calculateRiceHexagram(num1, num2, num3);
-        setResult(hex);
-        setStep(3);
-        setIsCasting(false);
-      }, 450);
-    }, 450);
+        const num2 = Math.floor(Math.random() * 38) + 10;
+        setB2(num2);
+        setStep(2);
+        setGrabbingBowl(3);
+        setGrabKey((k) => k + 1);
+
+        setTimeout(() => {
+          const num3 = Math.floor(Math.random() * 26) + 10;
+          setB3(num3);
+          const hex = calculateRiceHexagram(num1, num2, num3);
+          setResult(hex);
+          setStep(3);
+          setGrabbingBowl(null);
+          setIsCasting(false);
+        }, 700);
+      }, 700);
+    }, 700);
   };
 
   // 上卦與下卦即時先天八卦推導資訊
@@ -168,8 +232,15 @@ export default function RiceDivinationModule() {
               <span>第一把米【上卦】</span>
               {step === 0 && <span className="text-amber-300 text-xs animate-bounce">●</span>}
             </div>
-            <div className="h-20 flex items-center justify-center">
-              {step >= 1 && b1 ? (
+            <div className="h-20 flex items-center justify-center relative">
+              {grabbingBowl === 1 && <GrabbingGrains grabKey={grabKey} />}
+              {grabbingBowl === 1 ? (
+                <img
+                  src="/mascots/divination-rice.webp"
+                  alt="米粒小仙子抓米中"
+                  className="w-12 h-12 rounded-xl object-cover animate-pulse relative z-10"
+                />
+              ) : step >= 1 && b1 ? (
                 <div className="space-y-1 animate-fade-in">
                   <div className="text-2xl font-black text-amber-300 font-mono">
                     {b1} 粒
@@ -185,7 +256,9 @@ export default function RiceDivinationModule() {
               )}
             </div>
             <div className="text-[10px] text-slate-400 font-medium">
-              {step >= 1 && b1 ? `除以 8 餘 ${b1 % 8 || 8}` : '👉 點擊抓第一把米【上卦】'}
+              {grabbingBowl === 1
+                ? '抓米中…米粒落下聚攏'
+                : step >= 1 && b1 ? `除以 8 餘 ${b1 % 8 || 8}` : '👉 點擊抓第一把米【上卦】'}
             </div>
           </div>
 
@@ -212,8 +285,15 @@ export default function RiceDivinationModule() {
               <span>第二把米【下卦】</span>
               {step === 1 && <span className="text-amber-300 text-xs animate-bounce">●</span>}
             </div>
-            <div className="h-20 flex items-center justify-center">
-              {step >= 2 && b2 ? (
+            <div className="h-20 flex items-center justify-center relative">
+              {grabbingBowl === 2 && <GrabbingGrains grabKey={grabKey} />}
+              {grabbingBowl === 2 ? (
+                <img
+                  src="/mascots/divination-rice.webp"
+                  alt="米粒小仙子抓米中"
+                  className="w-12 h-12 rounded-xl object-cover animate-pulse relative z-10"
+                />
+              ) : step >= 2 && b2 ? (
                 <div className="space-y-1 animate-fade-in">
                   <div className="text-2xl font-black text-amber-300 font-mono">
                     {b2} 粒
@@ -229,7 +309,9 @@ export default function RiceDivinationModule() {
               )}
             </div>
             <div className="text-[10px] text-slate-400 font-medium">
-              {step >= 2 && b2
+              {grabbingBowl === 2
+                ? '抓米中…米粒落下聚攏'
+                : step >= 2 && b2
                 ? `除以 8 餘 ${b2 % 8 || 8}`
                 : step === 1
                 ? '👉 點擊抓第二把米【下卦】'
@@ -260,8 +342,15 @@ export default function RiceDivinationModule() {
               <span>第三把米【動爻】</span>
               {step === 2 && <span className="text-amber-300 text-xs animate-bounce">●</span>}
             </div>
-            <div className="h-20 flex items-center justify-center">
-              {step >= 3 && b3 ? (
+            <div className="h-20 flex items-center justify-center relative">
+              {grabbingBowl === 3 && <GrabbingGrains grabKey={grabKey} />}
+              {grabbingBowl === 3 ? (
+                <img
+                  src="/mascots/divination-rice.webp"
+                  alt="米粒小仙子抓米中"
+                  className="w-12 h-12 rounded-xl object-cover animate-pulse relative z-10"
+                />
+              ) : step >= 3 && b3 ? (
                 <div className="space-y-1 animate-fade-in">
                   <div className="text-2xl font-black text-amber-300 font-mono">
                     {b3} 粒
@@ -277,7 +366,9 @@ export default function RiceDivinationModule() {
               )}
             </div>
             <div className="text-[10px] text-slate-400 font-medium">
-              {step >= 3 && b3
+              {grabbingBowl === 3
+                ? '抓米中…米粒落下聚攏'
+                : step >= 3 && b3
                 ? `除以 6 餘 ${b3 % 6 || 6}`
                 : step === 2
                 ? '👉 點擊抓第三把米【動爻】'
