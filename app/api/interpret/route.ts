@@ -9,7 +9,74 @@ import {
   formatDayMaster,
   generateThreeYearStrategicDossier,
   generateDimension4ActionPrescription,
+  deriveAnnualForecastScores,
+  deriveFourDimensionalEnergy,
+  getWeakestElement,
 } from '@/lib/interpretationEngine';
+import type { ElementScores } from '@/lib/interpretationEngine';
+
+// 五行字 → 五行鍵
+const ELEMENT_CHAR_MAP: Record<string, 'wood' | 'fire' | 'earth' | 'metal' | 'water'> = {
+  木: 'wood',
+  火: 'fire',
+  土: 'earth',
+  金: 'metal',
+  水: 'water',
+};
+
+// 西洋星座四象 → 五行（風象主生發流通，對應木；其餘三象直接對應）
+const SIGN_ELEMENT_MAP: Record<string, 'wood' | 'fire' | 'earth' | 'metal' | 'water'> = {
+  火象: 'fire',
+  土象: 'earth',
+  風象: 'wood',
+  水象: 'water',
+};
+
+/**
+ * 由 API 已收到的命盤參數推導五行分數（日主為本、命宮主星次之、太陽／月亮／上升為輔）。
+ * 權重：日主 3、命宮主星 2、太陽 1.5、月亮 1、上升 1。
+ * 主星元素若含兩個五行（如貪狼「甲木 / 癸水」），權重均分。
+ * 呼叫端若能提供八字引擎算出的完整 elementScores（bazi.elementScores），
+ * 可經請求 body 的 elementScores 傳入，屆時以完整數據為準，不走此推導。
+ */
+function deriveElementScoresFromChart(params: {
+  dayMasterElement: string;
+  mingStarElement: string;
+  sunSignElement: string;
+  moonSignElement: string;
+  risingSignElement: string;
+}): ElementScores {
+  const scores: ElementScores = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+  const addFromElementText = (text: string, weight: number) => {
+    const found = text.split('').filter((ch) => ELEMENT_CHAR_MAP[ch]);
+    if (found.length === 0) return;
+    const per = weight / found.length;
+    for (const ch of found) scores[ELEMENT_CHAR_MAP[ch]] += per;
+  };
+  addFromElementText(params.dayMasterElement, 3);
+  addFromElementText(params.mingStarElement, 2);
+  const sunElem = SIGN_ELEMENT_MAP[params.sunSignElement];
+  if (sunElem) scores[sunElem] += 1.5;
+  const moonElem = SIGN_ELEMENT_MAP[params.moonSignElement];
+  if (moonElem) scores[moonElem] += 1;
+  const risingElem = SIGN_ELEMENT_MAP[params.risingSignElement];
+  if (risingElem) scores[risingElem] += 1;
+  return scores;
+}
+
+// 檢核請求 body 傳入的 elementScores 是否為可用的完整五行分數
+function parseElementScores(input: unknown): ElementScores | null {
+  if (!input || typeof input !== 'object') return null;
+  const s = input as Record<string, unknown>;
+  const keys = ['wood', 'fire', 'earth', 'metal', 'water'] as const;
+  const values = keys.map((k) =>
+    typeof s[k] === 'number' && Number.isFinite(s[k]) ? (s[k] as number) : NaN
+  );
+  if (values.some((v) => Number.isNaN(v))) return null;
+  const total = values.reduce((a, b) => a + b, 0);
+  if (total <= 0) return null;
+  return { wood: values[0], fire: values[1], earth: values[2], metal: values[3], water: values[4] };
+}
 
 // 生成生動風趣的靈魂白話人設標籤
 function generateSoulPersona(sunSign: string, destinyNumber: number, mingMajorStar: string): string {
@@ -120,6 +187,7 @@ export async function POST(request: Request) {
       risingSign = '獅子座',
       dayMaster = '甲',
       mingMajorStar = '紫微',
+      elementScores: incomingElementScores,
     } = body;
 
     // 1. 檢索資料庫
@@ -136,7 +204,31 @@ export async function POST(request: Request) {
     const baziData = baziMasters[dayMaster] || baziMasters['甲'];
 
     const ziweiStars = (ziweiDb as any).major_stars || {};
-    const ziweiData = ziweiStars[mingMajorStar] || ziweiStars['紫微'];
+    const ziweiData = ziweiStars[mingMajorStar];
+    // 查不到主星時不再拿紫微的文案充數：改用通用描述並明確標示尚無專屬解讀
+    const ziweiFallback = {
+      element: '',
+      type: '尚無專屬解讀',
+      nature: `「${mingMajorStar}」目前尚無專屬解讀。命宮主星代表你面對世界最習慣的姿態，建議搭配太陽星座與八字日主一起看，會比單看一顆星更接近真實的你。`,
+      career: '尚無專屬解讀：可先參考太陽星座的職業關鍵字與八字日主的事業建議。',
+      relationship: '尚無專屬解讀：可先參考月亮星座的情感需求與生命靈數的關係建議。',
+    };
+    const ziweiEntry = ziweiData || ziweiFallback;
+
+    // 1b. 由命盤推導五行分數（四維能量分數與三年運勢分數的共同輸入）。
+    // 呼叫端若傳入八字引擎的完整 elementScores 則優先採用，否則由既有參數推導。
+    const elementScores =
+      parseElementScores(incomingElementScores) ||
+      deriveElementScoresFromChart({
+        dayMasterElement: baziData.element || '',
+        mingStarElement: ziweiEntry.element || '',
+        sunSignElement: sunData.element || '',
+        moonSignElement: moonData.element || '',
+        risingSignElement: risingData.element || '',
+      });
+    const weakElem = getWeakestElement(elementScores);
+    const annualScores = deriveAnnualForecastScores(weakElem);
+    const fourDimensionalEnergy = deriveFourDimensionalEnergy(elementScores);
 
     // 2. 基本生動文本
     const soulPersona = generateSoulPersona(sunSign, destinyNumber, mingMajorStar);
@@ -161,20 +253,20 @@ export async function POST(request: Request) {
     // 4. 基礎性格
     const coreTraitsSummary = `命主「${profileName}」生命靈數為【${destinyNumber}數 (${numData.title})】，在西洋占星中太陽落入【${sunSign}】、月亮落入【${moonSign}】、上升點位於【${risingSign}】；八字日主為【${baziData.name}】，紫微斗數命宮坐守【${mingMajorStar}星】。
 
-綜合特質展現為：${numData.core_traits} 配合太陽${sunSign}「${sunData.sun_trait}」，外在給人${risingSign}「${risingData.rising_trait}」的強烈第一印象。同時，八字日主${dayMaster}賦予了您「${baziData.character}」的底層人格底蘊，與紫微${mingMajorStar}星「${ziweiData.nature}」相輔相成，構成多層次且內外調和的豐富靈魂質地。`;
+綜合特質展現為：${numData.core_traits} 配合太陽${sunSign}「${sunData.sun_trait}」，外在給人${risingSign}「${risingData.rising_trait}」的強烈第一印象。同時，八字日主${dayMaster}賦予了您「${baziData.character}」的底層人格底蘊，與紫微${mingMajorStar}星「${ziweiEntry.nature}」相輔相成，構成多層次且內外調和的豐富靈魂質地。`;
 
     // 5. 事業與情感基礎建議
     const careerTitle = `【${numData.title} × ${baziData.name}】天賦事業路徑`;
-    const careerAdvice = `在職涯規劃上，您的生命靈數${destinyNumber}提示您：${numData.career} 八字日主${dayMaster}為您指出：${baziData.career} 結合紫微${mingMajorStar}星的格局，您在工作場域最適合發揮「${ziweiData.career}」。`;
+    const careerAdvice = `在職涯規劃上，您的生命靈數${destinyNumber}提示您：${numData.career} 八字日主${dayMaster}為您指出：${baziData.career} 結合紫微${mingMajorStar}星的格局，您在工作場域最適合發揮「${ziweiEntry.career}」。`;
 
     const suitableFields: string[] = [
       ...(sunData.career_keywords || []),
       numData.title,
-      ziweiData.type,
+      ...(ziweiData ? [ziweiData.type] : []),
     ];
 
     const relationshipTitle = `【月亮${moonSign} × 紫微${mingMajorStar}】心靈情感歸宿`;
-    const relationshipAdvice = `在親密關係中，您的深層情感由月亮${moonSign}主導：「${moonData.moon_trait}」。而西洋太陽${sunSign}展現的情感風格則是：「${sunData.love_style}」。紫微命宮${mingMajorStar}星在感情上的表現為：「${ziweiData.relationship}」。`;
+    const relationshipAdvice = `在親密關係中，您的深層情感由月亮${moonSign}主導：「${moonData.moon_trait}」。而西洋太陽${sunSign}展現的情感風格則是：「${sunData.love_style}」。紫微命宮${mingMajorStar}星在感情上的表現為：「${ziweiEntry.relationship}」。`;
     const mateTraits = `具備智慧與包容心、能欣賞${sunSign}獨特才華、情感穩定且能給予深層安全感的成熟靈魂伴侶。`;
 
     const comprehensiveSummary = `「Omni-Astrology 四合一維度整合印證」：
@@ -186,19 +278,10 @@ export async function POST(request: Request) {
     const outerVsInnerConflict = `【外顯面具 vs 內在渴求的深層拉扯】：
 您的上升【${risingSign}】讓您在公眾與職場場合，總是不自覺地穿上一件「刀槍不入、體面且凡事都能搞定」的鋼鐵盔甲。周遭所有人都在依賴你的決斷，習慣了向你索取答案；然而只有在夜深人靜、卸下防備時，月亮【${moonSign}】那顆極度渴望被無條件理解與溫柔呵護的心才會悄然浮現。很多時候，你早已身心俱疲、瀕臨皮質醇透支的極限，但嘴上依然咬緊牙關說「我沒事」。學會允許自己脆弱、停止討好與無休止的逞強，是您靈魂成熟並重新接納豐盛的第一道神聖關卡。`;
 
-    const commScore = Math.min(88, 70 + (destinyNumber % 4) * 5);
-    const execScore = Math.min(92, 75 + (destinyNumber % 3) * 6);
-    const creatScore = Math.min(95, 72 + (destinyNumber % 5) * 5);
-    const resilScore = Math.min(90, 78 + (destinyNumber % 2) * 8);
-
+    // 四維能量分數由命盤五行分數推導（見上方 1b），不再用命運數取餘數
     const dimension1_selfAwareness = {
       outerVsInnerConflict,
-      fourDimensionalEnergy: {
-        communication: commScore,
-        execution: execScore,
-        creativity: creatScore,
-        resilience: resilScore,
-      },
+      fourDimensionalEnergy,
       soulMission: `結合靈數【${destinyNumber}】與太陽【${sunSign}】之設定，您此生的終極靈魂使命是「將世間的混沌重塑為秩序，成為引領周遭人跨越恐懼與匱乏的燈塔」。您絕非來隨波逐流，而是來透過創造不可替代的專業價值，印證生命無限的擴張可能。`,
     };
 
@@ -259,13 +342,16 @@ export async function POST(request: Request) {
       sunSign,
       destinyNumber,
       profileName,
+      weakElem,
     });
 
+    // 三年運勢分數與 14 維度報告共用 deriveAnnualForecastScores 推導（見上方 1b），
+    // 不再寫死 87/93/89；白皮書分數亦為同一套推導（見 yearlyDossiers）
     const dimension3_futureTimeline = {
       yearlyCurves: [
         {
           year: 2026,
-          score: 87,
+          score: annualScores[0].score,
           trend: '浴火破局・資產重組與權力邊界劃分年',
           peakMonths: '4月、9月、11月（突破事業瓶頸與推出旗艦品牌）',
           cautionMonths: '6月、7月（嚴防合夥內訌、廉貞化忌法規是非）',
@@ -273,7 +359,7 @@ export async function POST(request: Request) {
         },
         {
           year: 2027,
-          score: 93,
+          score: annualScores[1].score,
           trend: '大展宏圖・名利共振與資產定錨大年',
           peakMonths: '3月、5月、10月（太陰化祿引爆財庫、重大正緣成婚）',
           cautionMonths: '7月、8月（巨門化忌暗室私語與同行眼紅構陷）',
@@ -281,7 +367,7 @@ export async function POST(request: Request) {
         },
         {
           year: 2028,
-          score: 89,
+          score: annualScores[2].score,
           trend: '沉潛守成・幕後操盤與心靈晉階年',
           peakMonths: '2月、8月、12月（貪狼化祿跨界資源紅利大爆發）',
           cautionMonths: '5月、9月（天機化忌思維過勞、嚴禁盲目重資產擴張）',
