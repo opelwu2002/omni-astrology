@@ -1,14 +1,17 @@
 'use client';
 
 /**
- * 時空召喚儀式個人資料輸入表單 (ProfileForm)
+ * 個人資料輸入表單 (ProfileForm)：建立我的命盤
  * 特色：
  * 1. Framer Motion 驅動之外圈西洋十二星座 (順時針) 與內圈紫微地支 (逆時針) 雙向旋轉 SVG 軌跡齒輪
  * 2. 中央主命數動態跳動滾動數字特效 (Counter Animation)
  * 3. 支援真太陽時、經緯度精確定位與檔案持久化儲存
+ * 4. 白話表單：國曆／農曆切換（農曆以 lunar-javascript 換算國曆）、
+ *    「不知道出生時間」選項（以中午 12 點推算並註明僅供參考）
  */
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Lunar } from 'lunar-javascript';
 import { useProfileStore } from '@/store/useProfileStore';
 import { DEFAULT_CITIES, DEFAULT_LOCATION } from '@/lib/geoData';
 import { GeoLocation, Gender } from '@/types/profile';
@@ -74,13 +77,42 @@ function computeDestinyNumber(dateStr: string): number {
   return sum;
 }
 
+/**
+ * 農曆轉國曆（沿用既有 lunar-javascript，不新增依賴）。
+ * 傳入 YYYY-MM-DD（以農曆解讀）；閏月以負數月份傳入，library 以此識別。
+ * 轉換失敗（例如該農曆日期不存在）回傳 null，呼叫端不得以上線此筆資料。
+ */
+function lunarToSolar(dateStr: string, isLeapMonth: boolean): string | null {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return null;
+  try {
+    const lunar = Lunar.fromYmd(y, isLeapMonth ? -m : m, d);
+    return lunar.getSolar().toYmd();
+  } catch {
+    return null;
+  }
+}
+
+/** 把 YYYY-MM-DD 顯示為「2025 年 3 月 15 日」這類中文寫法 */
+function formatChineseDate(dateStr: string): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  if (!y || !m || !d) return dateStr;
+  return `${y} 年 ${m} 月 ${d} 日`;
+}
+
 export default function ProfileForm() {
   const addProfile = useProfileStore((state) => state.addProfile);
 
   const [name, setName] = useState('');
   const [gender, setGender] = useState<Gender>('female');
-  const [birthDate, setBirthDate] = useState('1998-06-18');
-  const [birthTime, setBirthTime] = useState('08:30');
+  // 不預設帶入範例生日：留空，由使用者自行輸入
+  const [birthDate, setBirthDate] = useState('');
+  const [birthTime, setBirthTime] = useState('');
+  // 國曆／農曆切換：農曆輸入會換算成國曆再存檔（排盤引擎一律吃國曆）
+  const [calendarType, setCalendarType] = useState<'solar' | 'lunar'>('solar');
+  const [isLeapMonth, setIsLeapMonth] = useState(false);
+  // 不知道出生時間：以中午 12 點推算，並在旁註明僅供參考
+  const [unknownTime, setUnknownTime] = useState(false);
   const [selectedCityName, setSelectedCityName] = useState(DEFAULT_LOCATION.name);
   const [isCustomLocation, setIsCustomLocation] = useState(false);
 
@@ -93,11 +125,29 @@ export default function ProfileForm() {
   });
 
   const [isSuccess, setIsSuccess] = useState(false);
+  const [formError, setFormError] = useState('');
 
-  // 計算動態主命數
+  // 實際用於排盤的國曆生日：農曆輸入先換算，換算失敗為 null（不建立命盤）
+  const solarBirthDate = useMemo(() => {
+    if (!birthDate) return '';
+    if (calendarType === 'lunar') {
+      return lunarToSolar(birthDate, isLeapMonth) ?? '';
+    }
+    return birthDate;
+  }, [birthDate, calendarType, isLeapMonth]);
+
+  // 農曆輸入時顯示換算結果，換算失敗顯示提醒
+  const lunarNote = useMemo(() => {
+    if (calendarType !== 'lunar' || !birthDate) return '';
+    const solar = lunarToSolar(birthDate, isLeapMonth);
+    if (!solar) return '這個農曆日期不存在，請檢查年、月、日是否正確。';
+    return `農曆 ${formatChineseDate(birthDate)}${isLeapMonth ? '（閏月）' : ''} → 國曆 ${formatChineseDate(solar)}，將以國曆排盤。`;
+  }, [birthDate, calendarType, isLeapMonth]);
+
+  // 計算動態主命數（以換算後的國曆生日計算）
   const destinyNumber = useMemo(() => {
-    return computeDestinyNumber(birthDate);
-  }, [birthDate]);
+    return computeDestinyNumber(solarBirthDate);
+  }, [solarBirthDate]);
 
   // 動態旋轉齒輪速度倍率
   const [gearRotationSpeed, setGearRotationSpeed] = useState(1);
@@ -109,7 +159,7 @@ export default function ProfileForm() {
       setGearRotationSpeed(1);
     }, 1200);
     return () => clearTimeout(timer);
-  }, [birthDate, birthTime]);
+  }, [solarBirthDate, birthTime]);
 
   const handleCityChange = (cityName: string) => {
     setSelectedCityName(cityName);
@@ -121,6 +171,18 @@ export default function ProfileForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError('');
+
+    if (!solarBirthDate) {
+      setFormError(
+        calendarType === 'lunar'
+          ? '農曆生日無法換算成國曆，請檢查日期是否正確。'
+          : '請先輸入出生日期。'
+      );
+      return;
+    }
+    // 知道時間卻沒填，或勾了「不知道」以外卻留空：都以中午 12 點推算並註明
+    const finalBirthTime = unknownTime || !birthTime ? '12:00' : birthTime;
 
     const trimmedName = name.trim() || '未命名對象';
     const locationToSave: GeoLocation = isCustomLocation
@@ -130,10 +192,10 @@ export default function ProfileForm() {
     addProfile({
       name: trimmedName,
       gender,
-      birthDate,
-      birthTime,
+      birthDate: solarBirthDate,
+      birthTime: finalBirthTime,
       location: locationToSave,
-      notes: `${locationToSave.name} 出生`,
+      notes: `${locationToSave.name} 出生${calendarType === 'lunar' ? '（農曆轉國曆）' : ''}${unknownTime || !birthTime ? '（出生時間不詳，以中午 12 點推算）' : ''}`,
     });
 
     setIsSuccess(true);
@@ -153,17 +215,17 @@ export default function ProfileForm() {
           </div>
           <div>
             <h2 className="text-base sm:text-lg font-bold text-white tracking-wide">
-              時空召喚儀式命盤建立
+              建立我的命盤
             </h2>
             <p className="text-xs text-violet-200/60">
-              雙向星軌齒輪校準・即時連動生命靈數與真太陽時
+              輸入生日與出生地，免費排一張屬於你的命盤
             </p>
           </div>
         </div>
 
         <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#17102e] border border-fuchsia-300/30 text-fuchsia-200 text-xs font-mono">
           <RotateCw className="w-3.5 h-3.5 text-amber-400 animate-spin" />
-          <span>儀式能量場同步中</span>
+          <span>正在為你校準</span>
         </div>
       </div>
 
@@ -346,7 +408,7 @@ export default function ProfileForm() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-violet-100 mb-1.5">生理性別</label>
+                <label className="block text-xs font-medium text-violet-100 mb-1.5">性別</label>
                 <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#17102e]/80 rounded-full border border-white/10">
                   <button
                     type="button"
@@ -357,7 +419,7 @@ export default function ProfileForm() {
                         : 'text-violet-200/60 hover:text-white'
                     }`}
                   >
-                    坤造 (女)
+                    女性
                   </button>
                   <button
                     type="button"
@@ -368,7 +430,7 @@ export default function ProfileForm() {
                         : 'text-violet-200/60 hover:text-white'
                     }`}
                   >
-                    乾造 (男)
+                    男性
                   </button>
                 </div>
               </div>
@@ -377,10 +439,37 @@ export default function ProfileForm() {
             {/* 出生年月日與時間 */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-violet-100 mb-1.5 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-pink-300" />
-                  出生國曆日期 (觸發齒輪與靈數)
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-medium text-violet-100 flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-pink-300" />
+                    出生日期
+                  </label>
+                  {/* 國曆／農曆切換 */}
+                  <div className="flex gap-1 p-0.5 bg-[#17102e]/80 rounded-full border border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => setCalendarType('solar')}
+                      className={`px-2.5 py-1 text-[11px] font-medium rounded-full transition cursor-pointer ${
+                        calendarType === 'solar'
+                          ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white'
+                          : 'text-violet-200/60 hover:text-white'
+                      }`}
+                    >
+                      國曆
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCalendarType('lunar')}
+                      className={`px-2.5 py-1 text-[11px] font-medium rounded-full transition cursor-pointer ${
+                        calendarType === 'lunar'
+                          ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white'
+                          : 'text-violet-200/60 hover:text-white'
+                      }`}
+                    >
+                      農曆
+                    </button>
+                  </div>
+                </div>
                 <input
                   type="date"
                   required
@@ -388,6 +477,31 @@ export default function ProfileForm() {
                   onChange={(e) => setBirthDate(e.target.value)}
                   className="w-full bg-white/[0.06] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-300/40 transition [color-scheme:dark]"
                 />
+                {calendarType === 'lunar' && (
+                  <>
+                    <p className="text-[11px] text-violet-200/60 mt-1.5 leading-relaxed">
+                      請輸入農曆的年、月、日，我們會自動換算成國曆來排盤。
+                    </p>
+                    <label className="mt-1.5 flex items-center gap-1.5 text-[11px] text-violet-200/80 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isLeapMonth}
+                        onChange={(e) => setIsLeapMonth(e.target.checked)}
+                        className="accent-pink-400"
+                      />
+                      我的生日是閏月
+                    </label>
+                  </>
+                )}
+                {lunarNote && (
+                  <p
+                    className={`text-[11px] mt-1.5 leading-relaxed ${
+                      solarBirthDate ? 'text-amber-200/90' : 'text-rose-300'
+                    }`}
+                  >
+                    {lunarNote}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -397,12 +511,27 @@ export default function ProfileForm() {
                 </label>
                 <input
                   type="time"
-                  required
+                  required={!unknownTime}
+                  disabled={unknownTime}
                   step="60"
                   value={birthTime}
                   onChange={(e) => setBirthTime(e.target.value)}
-                  className="w-full bg-white/[0.06] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-300/40 transition [color-scheme:dark]"
+                  className="w-full bg-white/[0.06] border border-white/15 rounded-2xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-pink-300 focus:ring-2 focus:ring-pink-300/40 transition [color-scheme:dark] disabled:opacity-40"
                 />
+                <label className="mt-1.5 flex items-center gap-1.5 text-[11px] text-violet-200/80 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={unknownTime}
+                    onChange={(e) => setUnknownTime(e.target.checked)}
+                    className="accent-pink-400"
+                  />
+                  我不知道出生時間
+                </label>
+                {unknownTime && (
+                  <p className="text-[11px] text-amber-200/90 mt-1 leading-relaxed">
+                    以中午 12 點推算，結果僅供參考。
+                  </p>
+                )}
               </div>
             </div>
 
@@ -411,7 +540,7 @@ export default function ProfileForm() {
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-medium text-violet-100 flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-pink-300" />
-                  出生地點與真太陽時經度
+                  出生地點
                 </label>
                 <button
                   type="button"
@@ -421,6 +550,9 @@ export default function ProfileForm() {
                   {isCustomLocation ? '切換回常用城市' : '自訂精確經緯度'}
                 </button>
               </div>
+              <p className="text-[11px] text-violet-200/60 mb-1.5 leading-relaxed">
+                依你的出生地微調時間（真太陽時），讓盤更準。
+              </p>
 
               {!isCustomLocation ? (
                 <select
@@ -438,6 +570,9 @@ export default function ProfileForm() {
               ) : (
                 /* 自訂經緯度介面 */
                 <div className="p-3 bg-[#17102e]/90 rounded-2xl border border-fuchsia-300/30 space-y-3">
+                  <p className="text-[11px] text-violet-200/60 leading-relaxed">
+                    經緯度用來微調你的出生時間，讓排盤更準；不知道的話直接用常用城市即可。
+                  </p>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-[11px] text-violet-200/60 mb-1">地點名稱</label>
@@ -504,6 +639,13 @@ export default function ProfileForm() {
               )}
             </div>
 
+            {/* 錯誤提示（例如農曆日期無法換算） */}
+            {formError && (
+              <p className="text-xs text-rose-300 bg-rose-400/10 border border-rose-300/30 rounded-2xl px-3.5 py-2.5">
+                {formError}
+              </p>
+            )}
+
             {/* 提交按鈕 */}
             <button
               type="submit"
@@ -512,12 +654,12 @@ export default function ProfileForm() {
               {isSuccess ? (
                 <>
                   <Check className="w-4 h-4 text-emerald-300" />
-                  <span>已完成時空校準並建立命盤！</span>
+                  <span>你的命盤建立好了！</span>
                 </>
               ) : (
                 <>
                   <Plus className="w-4 h-4" />
-                  <span>啟動時空召喚・建立命盤</span>
+                  <span>建立我的命盤</span>
                 </>
               )}
             </button>
