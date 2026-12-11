@@ -17,7 +17,6 @@ import {
   CheckCircle2,
   AlertCircle,
   HelpCircle,
-  Layers,
   ArrowRight,
   UserPlus,
   X,
@@ -137,7 +136,11 @@ export default function TarotModule() {
       {/* 牌面展示區 */}
       {drawnCards.length === 0 ? (
         <div className="p-12 text-center rounded-3xl bg-[#17102e]/60 border border-white/15 border-dashed">
-          <Layers className="w-12 h-12 text-pink-300/50 mx-auto mb-3 animate-pulse" />
+          <img
+            src="/mascots/divination-tarot.webp"
+            alt="塔羅貓頭鷹吉祥物"
+            className="w-16 h-16 rounded-2xl object-cover mx-auto mb-3"
+          />
           <h5 className="text-sm font-bold text-slate-300">牌卡已就位，靜待您的專注意念</h5>
           <p className="text-xs text-violet-200/50 mt-1 max-w-md mx-auto">
             請依據上方引導完成深呼吸定心，點擊「開始抽牌解惑」，由宇宙同步性共振為您揭開牌面。
