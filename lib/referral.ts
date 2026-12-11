@@ -367,7 +367,7 @@ export function consumeFreeDeepRead(): boolean {
 }
 
 /** 白話錯誤訊息（供邀請頁顯示） */
-export function redeemErrorMessage(reason: RedeemResult extends { ok: false; reason: infer R } ? R : never): string {
+export function redeemErrorMessage(reason: 'format' | 'expired' | 'future' | 'already' | 'own-code' | 'cap' | 'not-a-reward-code'): string {
   switch (reason) {
     case 'format':
       return '代碼格式不正確。請確認是 REWARD- 開頭、後面 6 碼英數字，例如 REWARD-ABC123。';
@@ -388,7 +388,7 @@ export function redeemErrorMessage(reason: RedeemResult extends { ok: false; rea
   }
 }
 
-export function claimErrorMessage(reason: ClaimResult extends { ok: false; reason: infer R } ? R : never): string {
+export function claimErrorMessage(reason: 'no-inviter' | 'already-claimed' | 'expired' | 'invalid'): string {
   switch (reason) {
     case 'no-inviter':
       return '目前沒有待領取的邀請。請先用朋友給你的邀請連結（?inv= 開頭的網址）進站，再回來領取。';
