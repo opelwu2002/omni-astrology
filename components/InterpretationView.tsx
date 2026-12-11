@@ -15,6 +15,7 @@ import CheckoutModal from '@/components/payment/CheckoutModal';
 import SanctuaryDrawer from '@/components/SanctuaryDrawer';
 import LegalDisclaimerModal from '@/components/LegalDisclaimerModal';
 import { useAuthStore } from '@/store/useAuthStore';
+import { consumeFreeDeepRead, getFreeDeepReads } from '@/lib/referral';
 import {
   Sparkles,
   Briefcase,
@@ -91,6 +92,8 @@ export default function InterpretationView({
 
   // 付費解鎖狀態管理 (儲存於 localStorage 以保持會話持久)
   const [unlockedTiers, setUnlockedTiers] = useState<string[]>(['free']);
+  // 邀請獎勵額度（輕量版邀請制：localStorage 計數，可用 1 次額度免費解鎖維度二）
+  const [freeDeepReads, setFreeDeepReads] = useState<number>(0);
   const [checkoutModalProps, setCheckoutModalProps] = useState<{
     isOpen: boolean;
     tier: 'level2' | 'level3' | 'synastry_addon';
@@ -119,6 +122,7 @@ export default function InterpretationView({
       if (savedTasks) {
         setCompletedTasks(JSON.parse(savedTasks));
       }
+      setFreeDeepReads(getFreeDeepReads());
     } catch {
       // 容錯
     }
@@ -224,6 +228,18 @@ export default function InterpretationView({
       localStorage.setItem('omni_unlocked_tiers', JSON.stringify(unique));
     } catch {}
     checkAuth();
+  };
+
+  // 使用免費邀請獎勵解鎖維度二（扣 1 次額度；維度三／四與付費流程不動）
+  const handleUseFreeReward = () => {
+    if (freeDeepReads <= 0) return;
+    if (!consumeFreeDeepRead()) return;
+    const updated = Array.from(new Set([...unlockedTiers, 'level2']));
+    setUnlockedTiers(updated);
+    try {
+      localStorage.setItem('omni_unlocked_tiers', JSON.stringify(updated));
+    } catch {}
+    setFreeDeepReads((prev) => Math.max(0, prev - 1));
   };
 
   // 綜合判定解鎖權限（優先讀取後端即時同步之會員權限，管理員全開，離線訪客支援本地快取）
@@ -503,6 +519,21 @@ export default function InterpretationView({
                       <Sparkles className="w-4 h-4" />
                       <span>限時超值解鎖・特惠 NT$ 199 元</span>
                     </button>
+                    {freeDeepReads > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleUseFreeReward}
+                          className="mt-3 py-3 px-6 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl shadow-xl shadow-emerald-900/50 text-xs transition cursor-pointer flex items-center gap-2"
+                        >
+                          <Gift className="w-4 h-4" />
+                          <span>使用免費邀請獎勵解鎖（剩 {freeDeepReads} 次）</span>
+                        </button>
+                        <span className="text-[11px] text-emerald-300/80 mt-2">
+                          使用 1 次邀請獎勵額度，免費解鎖維度二（此裝置）
+                        </span>
+                      </>
+                    )}
                     <span className="text-[11px] text-slate-500 mt-2">
                       終身解鎖・宇沛實業官方金流保證
                     </span>
