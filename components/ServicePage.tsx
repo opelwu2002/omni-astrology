@@ -63,6 +63,32 @@ const SERVICES: Record<
 
 const SERVICE_ORDER: ServiceKey[] = ['ziwei', 'bazi', 'astrology', 'tarot', 'life-number'];
 
+// 各服務吉祥物：紫微頁放紫微小星星、塔羅頁放塔羅貓頭鷹
+const SERVICE_MASCOT: Partial<Record<ServiceKey, { src: string; alt: string }>> = {
+  ziwei: { src: '/mascots/star-spirit.webp', alt: '紫微小星星吉祥物' },
+  tarot: { src: '/mascots/tarot-owl.webp', alt: '塔羅貓頭鷹吉祥物' },
+};
+
+// 十二星座吉祥物（依太陽星座的象系）：火象 牡羊／獅子／射手、
+// 土象 金牛／處女／摩羯、風象 雙子／天秤／水瓶、水象 巨蟹／天蠍／雙魚。
+// 太陽星座取自既有西洋占星引擎結果，不自行重算；
+// 尚無星座資料（還沒建盤）時顯示火象圖，不顯示錯誤。
+const ZODIAC_ELEMENT_MASCOT: Record<'fire' | 'earth' | 'air' | 'water', { src: string; alt: string }> = {
+  fire: { src: '/mascots/zodiac-fire.webp', alt: '火象星座吉祥物（牡羊、獅子、射手）' },
+  earth: { src: '/mascots/zodiac-earth.webp', alt: '土象星座吉祥物（金牛、處女、摩羯）' },
+  air: { src: '/mascots/zodiac-air.webp', alt: '風象星座吉祥物（雙子、天秤、水瓶）' },
+  water: { src: '/mascots/zodiac-water.webp', alt: '水象星座吉祥物（巨蟹、天蠍、雙魚）' },
+};
+
+function zodiacElementOf(sunSign: string | undefined): 'fire' | 'earth' | 'air' | 'water' {
+  const sign = (sunSign || '').replace('座', '');
+  if (['牡羊', '獅子', '射手'].includes(sign)) return 'fire';
+  if (['金牛', '處女', '摩羯'].includes(sign)) return 'earth';
+  if (['雙子', '天秤', '水瓶'].includes(sign)) return 'air';
+  if (['巨蟹', '天蠍', '雙魚'].includes(sign)) return 'water';
+  return 'fire';
+}
+
 export default function ServicePage({ service }: { service: ServiceKey }) {
   const [isMounted, setIsMounted] = useState(false);
   useEffect(() => {
@@ -114,6 +140,12 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
     snapshot.push({ label: '命運數', value: String(numerologyChartData.destinyNumber) });
   }
 
+  // 本頁吉祥物：占星頁依太陽星座象系，其餘服務用固定吉祥物
+  const headerMascot =
+    service === 'astrology'
+      ? ZODIAC_ELEMENT_MASCOT[zodiacElementOf(westernChartData?.sunSign)]
+      : SERVICE_MASCOT[service];
+
   if (!isMounted) {
     return (
       <div className="min-h-screen dream-bg text-[#f6f1fb] flex flex-col justify-between">
@@ -164,21 +196,35 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
       </header>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 w-full flex-1 space-y-6">
-        {/* 服務標題 */}
-        <div className="space-y-2">
-          <p className="text-xs text-pink-300 font-semibold">
-            <Link href="/" className="hover:text-pink-200">首頁</Link>
-            <span className="text-violet-200/50"> / {config.label}</span>
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-pink-200 via-violet-200 to-amber-100 bg-clip-text text-transparent">
-            {config.label}免費測算
-          </h1>
-          <p className="text-sm text-violet-200/70 max-w-2xl leading-relaxed">
-            {config.intro}
-          </p>
-          <p className="text-xs text-emerald-300 font-semibold">
-            ✓ 免費先看結果，不用註冊、不用登入
-          </p>
+        {/* 服務標題（含吉祥物） */}
+        <div className="flex items-start gap-3 sm:gap-4">
+          {headerMascot && (
+            <img
+              src={headerMascot.src}
+              alt={headerMascot.alt}
+              className="w-20 sm:w-24 h-auto rounded-3xl shrink-0"
+            />
+          )}
+          <div className="space-y-2 min-w-0">
+            <p className="text-xs text-pink-300 font-semibold">
+              <Link href="/" className="hover:text-pink-200">首頁</Link>
+              <span className="text-violet-200/50"> / {config.label}</span>
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-pink-200 via-violet-200 to-amber-100 bg-clip-text text-transparent">
+              {config.label}免費測算
+            </h1>
+            <p className="text-sm text-violet-200/70 max-w-2xl leading-relaxed">
+              {config.intro}
+            </p>
+            <p className="text-xs text-emerald-300 font-semibold">
+              ✓ 免費先看結果，不用註冊、不用登入
+            </p>
+            {service === 'astrology' && westernChartData && westernChartData.sunSign !== '未知' && (
+              <p className="text-xs text-amber-200/90">
+                你的太陽星座是{westernChartData.sunSign}，上面是你的象系吉祥物。
+              </p>
+            )}
+          </div>
         </div>
 
         {/* 當前分析對象（命盤類服務） */}
@@ -193,7 +239,7 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
                     : 'bg-sky-400/20 text-sky-200'
                 }`}
               >
-                {activeProfile.gender === 'female' ? '坤造' : '乾造'}
+                {activeProfile.gender === 'female' ? '女性' : '男性'}
               </span>
               <span className="text-slate-400">
                 {activeProfile.birthDate} {activeProfile.birthTime}
@@ -215,7 +261,7 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
               )}
             </div>
             {timeResult && (
-              <span className="text-slate-400">
+              <span className="text-slate-400" title="依你的出生地微調後的時間，讓盤更準">
                 真太陽時：
                 <strong className="text-amber-300">{timeResult.trueSolarTimeOnly}</strong>
                 （{timeResult.solarHourBranch}時）
@@ -251,34 +297,47 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
             (ziweiChartData ? (
               <ZiweiChart data={ziweiChartData} />
             ) : (
-              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">計算紫微命盤中...</div>
+              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">
+                {activeProfile ? '計算紫微命盤中...' : '還沒有你的命盤——在下方輸入出生資料，免費排一張屬於你的盤。'}
+              </div>
             ))}
           {service === 'bazi' &&
             (baziChartData ? (
               <BaziCard data={baziChartData} />
             ) : (
-              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">計算八字命盤中...</div>
+              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">
+                {activeProfile ? '計算八字命盤中...' : '還沒有你的命盤——在下方輸入出生資料，免費排一張屬於你的盤。'}
+              </div>
             ))}
           {service === 'astrology' &&
             (westernChartData ? (
               <AstrologyChart data={westernChartData} />
             ) : (
-              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">計算西洋星盤中...</div>
+              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">
+                {activeProfile ? '計算西洋星盤中...' : '還沒有你的命盤——在下方輸入出生資料，免費排一張屬於你的盤。'}
+              </div>
             ))}
           {service === 'life-number' &&
             (numerologyChartData ? (
               <NumerologyCard data={numerologyChartData} />
             ) : (
-              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">計算生命靈數中...</div>
+              <div className="p-8 text-center bg-white/[0.04] rounded-3xl border border-white/10">
+                {activeProfile ? '計算生命靈數中...' : '還沒有你的命盤——在下方輸入出生資料，免費算你的生命靈數。'}
+              </div>
             ))}
           {service === 'tarot' && <TarotModule />}
         </div>
 
-        {/* 換一組出生資料（命盤類服務） */}
+        {/* 換一組出生資料（命盤類服務）；還沒有命盤時預設展開，直接輸入即可測算 */}
         {service !== 'tarot' && (
-          <details className="bg-white/[0.05] border border-white/10 rounded-3xl p-4 sm:p-5">
+          <details
+            className="bg-white/[0.05] border border-white/10 rounded-3xl p-4 sm:p-5"
+            open={!activeProfile}
+          >
             <summary className="text-sm font-bold text-white cursor-pointer">
-              不是你的命盤？換一組出生資料重新測算
+              {activeProfile
+                ? '不是你的命盤？換一組出生資料重新測算'
+                : '還沒有你的命盤？輸入出生資料開始測算'}
             </summary>
             <div className="mt-4">
               <ProfileForm />
