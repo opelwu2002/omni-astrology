@@ -6,6 +6,7 @@
  * 整合消費者心理學三層解讀交付架構
  */
 import React, { useState } from 'react';
+import { useAuthStore } from '@/store/useAuthStore';
 import { TAROT_MAJOR_ARCANA, TarotCard } from '@/data/divinationData';
 import {
   Sparkles,
@@ -18,6 +19,8 @@ import {
   HelpCircle,
   Layers,
   ArrowRight,
+  UserPlus,
+  X,
 } from 'lucide-react';
 
 interface DrawnCard {
@@ -27,10 +30,15 @@ interface DrawnCard {
 }
 
 export default function TarotModule() {
+  const user = useAuthStore((state) => state.user);
+  const setAuthModalOpen = useAuthStore((state) => state.setAuthModalOpen);
+
   const [spreadType, setSpreadType] = useState<'single' | 'three'>('single');
   const [isShuffling, setIsShuffling] = useState(false);
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([]);
   const [revealedIndex, setRevealedIndex] = useState<number[]>([]);
+  // 抽牌後溫和註冊提示是否已被關閉（僅未登入時顯示；同時覆蓋獨立 /tarot 頁與首頁 Tab）
+  const [saveHintDismissed, setSaveHintDismissed] = useState(false);
 
   // 抽牌處理
   const handleDraw = () => {
@@ -230,6 +238,34 @@ export default function TarotModule() {
               );
             })}
           </div>
+
+          {/* 溫和註冊提示：僅未登入、抽牌後、未關閉時顯示 */}
+          {!user && !saveHintDismissed && (
+            <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 to-purple-600/15 border border-amber-400/30">
+              <Sparkles className="w-5 h-5 text-amber-300 shrink-0 mt-0.5 sm:mt-0" />
+              <p className="text-xs text-slate-200 leading-relaxed flex-1">
+                喜歡這次的結果嗎？註冊可保存這次結果，下次回來還找得到；只需 Email 與密碼，30 秒完成。
+              </p>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true, 'register')}
+                  className="px-4 py-2 bg-gradient-to-r from-amber-500 via-pink-500 to-purple-600 hover:from-amber-400 hover:to-purple-500 text-white font-bold text-xs rounded-xl shadow-lg transition cursor-pointer min-h-[40px] flex items-center gap-1.5"
+                >
+                  <UserPlus className="w-4 h-4" />
+                  <span>免費註冊</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="關閉提示"
+                  onClick={() => setSaveHintDismissed(true)}
+                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
