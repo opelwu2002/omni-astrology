@@ -1,26 +1,29 @@
 import { NextResponse } from 'next/server';
 import { createUser, findUserByEmail } from '@/lib/usersStorage';
 import { signToken, createPrivateJsonResponse } from '@/lib/auth';
-import { isValidTaiwanTaxId, isValidTaiwanPhone, CLIMATE_CHANGE_INDUSTRIES } from '@/lib/validators';
+
+// 註冊瘦身（第一階段 1-3）：註冊只收 Email＋密碼。
+// 姓名、電話、公司、統編、行業、地址全部移到結帳／開立發票時才填；
+// createUser 未傳姓名時以 Email 前綴為預設顯示名稱。
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const {
-      name,
-      email,
-      password,
-      phone,
-      company,
-      taxId,
-      industry,
-      address,
-    } = body;
+    const { email, password } = body;
 
-    // 1. 基礎必填驗證
-    if (!email || !password || !name) {
+    // 1. 基礎必填驗證：只剩 Email＋密碼
+    if (!email || !password) {
       return NextResponse.json(
-        { success: false, error: '請完整填寫姓名/職稱、電子郵件與密碼' },
+        { success: false, error: '請填寫電子郵件與密碼' },
+        { status: 400 }
+      );
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!/^\S+@\S+\.\S+$/.test(cleanEmail)) {
+      return NextResponse.json(
+        { success: false, error: '請填寫正確格式的電子郵件 (Email)' },
         { status: 400 }
       );
     }
@@ -32,52 +35,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 2. 連絡電話必填驗證
-    if (!phone || !phone.trim()) {
-      return NextResponse.json(
-        { success: false, error: '請輸入連絡電話（手機或分機）' },
-        { status: 400 }
-      );
-    }
-    if (!isValidTaiwanPhone(phone.trim())) {
-      return NextResponse.json(
-        { success: false, error: '連絡電話格式不正確（請輸入有效手機或含區碼市話）' },
-        { status: 400 }
-      );
-    }
-
-    // 3. 所屬行業分類必填驗證
-    if (!industry || !CLIMATE_CHANGE_INDUSTRIES.includes(industry as any)) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `請選擇所屬行業分類（${CLIMATE_CHANGE_INDUSTRIES.join('、')}）`,
-        },
-        { status: 400 }
-      );
-    }
-
-    // 4. 連絡通訊地址必填驗證 (發票與憑證寄送)
-    if (!address || address.trim().length < 5) {
-      return NextResponse.json(
-        { success: false, error: '請填寫完整的連絡通訊地址（用於實際發票與憑證寄送）' },
-        { status: 400 }
-      );
-    }
-
-    // 5. 統一編號選填驗證 (若填寫需做標準邏輯驗證)
-    if (taxId && taxId.trim()) {
-      if (!isValidTaiwanTaxId(taxId.trim())) {
-        return NextResponse.json(
-          { success: false, error: '公司統一編號格式錯誤，請輸入符合財政部邏輯驗證之 8 碼統編' },
-          { status: 400 }
-        );
-      }
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-
-    // 6. 查重防護（直通全站單一資料存取核心）
+    // 2. 查重防護（直通全站單一資料存取核心）
     const existing = await findUserByEmail(cleanEmail);
     if (existing) {
       return NextResponse.json(
@@ -86,16 +44,10 @@ export async function POST(request: Request) {
       );
     }
 
-    // 7. 建立新會員（原子性持久化寫入，100% 直連 Single Source of Truth Service）
+    // 3. 建立新會員（原子性持久化寫入，100% 直連 Single Source of Truth Service）
     const user = await createUser({
       email: cleanEmail,
       password,
-      name: name.trim(),
-      phone: phone.trim(),
-      company: company?.trim() || undefined,
-      taxId: taxId?.trim() || undefined,
-      industry: industry.trim(),
-      address: address.trim(),
     });
 
     if (!user || !user.id) {
@@ -105,7 +57,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // 8. 真正寫入資料庫成功後，才簽發 JWT Token 與 Cookie
+    // 4. 真正寫入資料庫成功後，才簽發 JWT Token 與 Cookie
     const token = signToken({
       userId: user.id,
       email: user.email,
