@@ -183,7 +183,7 @@ export const TAROT_MAJOR_ARCANA: TarotCard[] = [
     id: 7,
     name: '戰車',
     nameEn: 'The Chariot',
-    symbol: '🛡️',
+    symbol: '🏇',
     element: '水',
     upright: {
       title: '堅毅意志與克服逆境',
@@ -309,7 +309,7 @@ export const TAROT_MAJOR_ARCANA: TarotCard[] = [
     id: 13,
     name: '死神',
     nameEn: 'Death',
-    symbol: '⏳',
+    symbol: '💀',
     element: '水',
     upright: {
       title: '徹底終結與新生蛻變',
@@ -330,7 +330,7 @@ export const TAROT_MAJOR_ARCANA: TarotCard[] = [
     id: 14,
     name: '節制',
     nameEn: 'Temperance',
-    symbol: '🪽',
+    symbol: '🏺',
     element: '火',
     upright: {
       title: '中庸調和與身心平衡',
