@@ -232,17 +232,31 @@ export default function RiceDivinationModule() {
               <span>第一把米【上卦】</span>
               {step === 0 && <span className="text-amber-300 text-xs animate-bounce">●</span>}
             </div>
-            <div className="h-20 flex items-center justify-center relative">
+            {/* 米粒小仙子＋粉彩小碗＋金色米堆 */}
+            <div className="h-28 flex flex-col items-center justify-end relative">
               {grabbingBowl === 1 && <GrabbingGrains grabKey={grabKey} />}
+              <img
+                src="/mascots/divination-rice.webp"
+                alt="米粒小仙子"
+                className={`w-14 h-14 rounded-2xl object-cover drop-shadow-lg relative z-10 -mb-3 ${
+                  grabbingBowl === 1 ? 'animate-pulse' : 'group-hover:scale-105 transition-transform'
+                }`}
+              />
+              <div className="relative w-24 h-11 shrink-0">
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-8 rounded-b-[2.5rem] bg-gradient-to-b from-violet-200/80 to-indigo-400/60 border border-indigo-300/60" />
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-20 h-6 rounded-t-full bg-gradient-to-b from-amber-200 via-amber-300 to-amber-500 shadow" />
+                <span className="absolute bottom-6 left-[30%] w-1.5 h-1.5 rounded-full bg-amber-100" />
+                <span className="absolute bottom-7 left-1/2 w-1.5 h-1.5 rounded-full bg-amber-100" />
+                <span className="absolute bottom-6 right-[30%] w-1.5 h-1.5 rounded-full bg-amber-100" />
+              </div>
+            </div>
+            {/* 抓取結果行 */}
+            <div className="h-12 flex flex-col items-center justify-center">
               {grabbingBowl === 1 ? (
-                <img
-                  src="/mascots/divination-rice.webp"
-                  alt="米粒小仙子抓米中"
-                  className="w-12 h-12 rounded-xl object-cover animate-pulse relative z-10"
-                />
+                <span className="text-xs font-bold text-amber-300 animate-pulse">抓米中…</span>
               ) : step >= 1 && b1 ? (
-                <div className="space-y-1 animate-fade-in">
-                  <div className="text-2xl font-black text-amber-300 font-mono">
+                <div className="space-y-0.5 animate-fade-in">
+                  <div className="text-2xl font-black text-amber-300 font-mono leading-none">
                     {b1} 粒
                   </div>
                   <div className="text-xs text-white font-bold">
@@ -250,9 +264,7 @@ export default function RiceDivinationModule() {
                   </div>
                 </div>
               ) : (
-                <div className="text-4xl text-slate-500 font-mono group-hover:scale-125 group-hover:drop-shadow-[0_0_12px_rgba(129,140,248,0.6)] transition-all">
-                  🍚
-                </div>
+                <span className="text-[11px] text-slate-500">等待抓取</span>
               )}
             </div>
             <div className="text-[10px] text-slate-400 font-medium">
@@ -285,17 +297,31 @@ export default function RiceDivinationModule() {
               <span>第二把米【下卦】</span>
               {step === 1 && <span className="text-amber-300 text-xs animate-bounce">●</span>}
             </div>
-            <div className="h-20 flex items-center justify-center relative">
+            {/* 米粒小仙子＋粉彩小碗＋金色米堆 */}
+            <div className="h-28 flex flex-col items-center justify-end relative">
               {grabbingBowl === 2 && <GrabbingGrains grabKey={grabKey} />}
+              <img
+                src="/mascots/divination-rice.webp"
+                alt="米粒小仙子"
+                className={`w-14 h-14 rounded-2xl object-cover drop-shadow-lg relative z-10 -mb-3 ${
+                  grabbingBowl === 2 ? 'animate-pulse' : 'group-hover:scale-105 transition-transform'
+                }`}
+              />
+              <div className="relative w-24 h-11 shrink-0">
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-8 rounded-b-[2.5rem] bg-gradient-to-b from-violet-200/80 to-indigo-400/60 border border-indigo-300/60" />
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-20 h-6 rounded-t-full bg-gradient-to-b from-amber-200 via-amber-300 to-amber-500 shadow" />
+                <span className="absolute bottom-6 left-[30%] w-1.5 h-1.5 rounded-full bg-amber-100" />
+                <span className="absolute bottom-7 left-1/2 w-1.5 h-1.5 rounded-full bg-amber-100" />
+                <span className="absolute bottom-6 right-[30%] w-1.5 h-1.5 rounded-full bg-amber-100" />
+              </div>
+            </div>
+            {/* 抓取結果行 */}
+            <div className="h-12 flex flex-col items-center justify-center">
               {grabbingBowl === 2 ? (
-                <img
-                  src="/mascots/divination-rice.webp"
-                  alt="米粒小仙子抓米中"
-                  className="w-12 h-12 rounded-xl object-cover animate-pulse relative z-10"
-                />
+                <span className="text-xs font-bold text-amber-300 animate-pulse">抓米中…</span>
               ) : step >= 2 && b2 ? (
-                <div className="space-y-1 animate-fade-in">
-                  <div className="text-2xl font-black text-amber-300 font-mono">
+                <div className="space-y-0.5 animate-fade-in">
+                  <div className="text-2xl font-black text-amber-300 font-mono leading-none">
                     {b2} 粒
                   </div>
                   <div className="text-xs text-white font-bold">
@@ -303,9 +329,7 @@ export default function RiceDivinationModule() {
                   </div>
                 </div>
               ) : (
-                <div className="text-4xl text-slate-600 font-mono group-hover:scale-110 transition-all">
-                  🍚
-                </div>
+                <span className="text-[11px] text-slate-500">等待抓取</span>
               )}
             </div>
             <div className="text-[10px] text-slate-400 font-medium">
@@ -342,17 +366,31 @@ export default function RiceDivinationModule() {
               <span>第三把米【動爻】</span>
               {step === 2 && <span className="text-amber-300 text-xs animate-bounce">●</span>}
             </div>
-            <div className="h-20 flex items-center justify-center relative">
+            {/* 米粒小仙子＋粉彩小碗＋金色米堆 */}
+            <div className="h-28 flex flex-col items-center justify-end relative">
               {grabbingBowl === 3 && <GrabbingGrains grabKey={grabKey} />}
+              <img
+                src="/mascots/divination-rice.webp"
+                alt="米粒小仙子"
+                className={`w-14 h-14 rounded-2xl object-cover drop-shadow-lg relative z-10 -mb-3 ${
+                  grabbingBowl === 3 ? 'animate-pulse' : 'group-hover:scale-105 transition-transform'
+                }`}
+              />
+              <div className="relative w-24 h-11 shrink-0">
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-24 h-8 rounded-b-[2.5rem] bg-gradient-to-b from-fuchsia-200/80 to-purple-400/60 border border-purple-300/60" />
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 w-20 h-6 rounded-t-full bg-gradient-to-b from-amber-200 via-amber-300 to-amber-500 shadow" />
+                <span className="absolute bottom-6 left-[30%] w-1.5 h-1.5 rounded-full bg-amber-100" />
+                <span className="absolute bottom-7 left-1/2 w-1.5 h-1.5 rounded-full bg-amber-100" />
+                <span className="absolute bottom-6 right-[30%] w-1.5 h-1.5 rounded-full bg-amber-100" />
+              </div>
+            </div>
+            {/* 抓取結果行 */}
+            <div className="h-12 flex flex-col items-center justify-center">
               {grabbingBowl === 3 ? (
-                <img
-                  src="/mascots/divination-rice.webp"
-                  alt="米粒小仙子抓米中"
-                  className="w-12 h-12 rounded-xl object-cover animate-pulse relative z-10"
-                />
+                <span className="text-xs font-bold text-amber-300 animate-pulse">抓米中…</span>
               ) : step >= 3 && b3 ? (
-                <div className="space-y-1 animate-fade-in">
-                  <div className="text-2xl font-black text-amber-300 font-mono">
+                <div className="space-y-0.5 animate-fade-in">
+                  <div className="text-2xl font-black text-amber-300 font-mono leading-none">
                     {b3} 粒
                   </div>
                   <div className="text-xs text-white font-bold">
@@ -360,9 +398,7 @@ export default function RiceDivinationModule() {
                   </div>
                 </div>
               ) : (
-                <div className="text-4xl text-slate-600 font-mono group-hover:scale-110 transition-all">
-                  🍚
-                </div>
+                <span className="text-[11px] text-slate-500">等待抓取</span>
               )}
             </div>
             <div className="text-[10px] text-slate-400 font-medium">
