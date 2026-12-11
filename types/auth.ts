@@ -42,16 +42,18 @@ export interface UserSafe {
   lastLoginAt?: number;
 }
 
-// 企業級新會員註冊參數
+// 新會員註冊參數（第一階段 1-3 註冊瘦身）
+// 註冊只留 Email＋密碼；姓名、電話、行業、地址改為可選，改到結帳／開立發票時才填。
+// 欄位本身保留在 User／InvoiceInfo 結構中，後台與結帳流程不動。
 export interface RegisterParams {
-  name: string;
+  name?: string;
   email: string;
   password: string;
-  phone: string;
+  phone?: string;
   company?: string;
   taxId?: string;
-  industry: string;
-  address: string;
+  industry?: string;
+  address?: string;
 }
 
 export interface UserProfileStorage {
