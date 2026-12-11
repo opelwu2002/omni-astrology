@@ -16,10 +16,6 @@ import BirdDivinationModule from './BirdDivinationModule';
 import RiceDivinationModule from './RiceDivinationModule';
 import {
   Sparkles,
-  Layers,
-  Flame,
-  Feather,
-  Compass,
   UserPlus,
   Heart,
   Wind,
@@ -38,11 +34,12 @@ export default function DivinationView() {
   // 塔羅 Tab 由 TarotModule 自己的抽牌後提示覆蓋，避免重複）
   const [saveHintDismissed, setSaveHintDismissed] = useState(false);
 
+  // 四大占卜切換：圖案為吉祥物畫風圖片（與網站吉祥物同風格），取代原本的 lucide 通用圖示
   const tabs = [
-    { id: 'tarot' as const, label: '西洋塔羅牌', icon: Layers, desc: '大阿爾克那22張牌陣' },
-    { id: 'bwabwei' as const, label: '民間擲筊神諭', icon: Flame, desc: '連三聖杯降籤詩' },
-    { id: 'bird' as const, label: '正統文鳥鳥卦', icon: Feather, desc: '靈鳥出籠叼籤解惑' },
-    { id: 'rice' as const, label: '周易易經米卦', icon: Compass, desc: '五穀推演六十四卦' },
+    { id: 'tarot' as const, label: '西洋塔羅牌', img: '/mascots/divination-tarot.webp', alt: '塔羅貓頭鷹吉祥物', desc: '大阿爾克那22張牌陣' },
+    { id: 'bwabwei' as const, label: '民間擲筊神諭', img: '/mascots/divination-bwabwei.webp', alt: '笑臉月牙筊吉祥物', desc: '連三聖杯降籤詩' },
+    { id: 'bird' as const, label: '正統文鳥鳥卦', img: '/mascots/divination-bird.webp', alt: '文鳥吉祥物叼金籤', desc: '靈鳥出籠叼籤解惑' },
+    { id: 'rice' as const, label: '周易易經米卦', img: '/mascots/divination-rice.webp', alt: '米粒小仙子吉祥物', desc: '五穀推演六十四卦' },
   ];
 
   return (
@@ -100,7 +97,6 @@ export default function DivinationView() {
       {/* 四大占卜子導航切換列 */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {tabs.map((tab) => {
-          const Icon = tab.icon;
           const isActive = activeDivinationTab === tab.id;
 
           return (
@@ -114,15 +110,13 @@ export default function DivinationView() {
                   : 'bg-slate-900/70 border-slate-800 hover:border-slate-700'
               }`}
             >
-              <div
-                className={`p-2.5 rounded-xl shrink-0 transition ${
-                  isActive
-                    ? 'bg-gradient-to-tr from-purple-600 to-pink-600 text-white shadow-md'
-                    : 'bg-slate-800 text-slate-400'
+              <img
+                src={tab.img}
+                alt={tab.alt}
+                className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover shrink-0 transition ${
+                  isActive ? 'ring-2 ring-pink-400 shadow-md' : 'opacity-90'
                 }`}
-              >
-                <Icon className="w-5 h-5" />
-              </div>
+              />
               <div>
                 <span className="font-bold text-white text-xs sm:text-sm block">{tab.label}</span>
                 <span className="text-[10px] text-slate-400 block mt-0.5">{tab.desc}</span>
