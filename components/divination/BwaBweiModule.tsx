@@ -86,22 +86,26 @@ export default function BwaBweiModule() {
 
   // 筊杯最終朝向：以資料的 blockState 為準（聖筊左平右凸、笑筊雙平、陰筊雙凸、立筊直立），
   // 動畫結束狀態必與邏輯結果一致，不可動畫一種、文字另一種。
-  // 呈現方式：笑臉月牙筊吉祥物圖，平面朝上不旋轉、凸面朝上旋轉 180°、立筊旋轉 90°，下方文字標示對應。
+  // 呈現方式：左右各「一個」筊，平面（陽）用 bwabwei-flat.webp、凸面（陰）用
+  // bwabwei-convex.webp，兩張圖本身長得不一樣，圖面一眼就能分出平凸；立筊用凸面圖
+  // 直立 90° 呈現。文字標示只是輔助。
   const cupFace = (side: 'left' | 'right') => {
     if (outcomeData?.blockState === 'upright') {
-      return { label: '立', rotateClass: 'rotate-90' };
+      return { label: '立', src: '/mascots/bwabwei-convex.webp', imgClass: 'rotate-90' };
     }
     const face = outcomeData?.blockState?.[side];
     if (face === 'convex') {
       return {
         label: side === 'right' && currentResult === 'sheng' ? '陰 (凸)' : '凸',
-        rotateClass: 'rotate-180',
+        src: '/mascots/bwabwei-convex.webp',
+        imgClass: '',
       };
     }
     // 平面朝上（或尚未擲筊的預設）
     return {
       label: side === 'left' && currentResult === 'sheng' ? '陽 (平)' : '平',
-      rotateClass: 'rotate-0',
+      src: '/mascots/bwabwei-flat.webp',
+      imgClass: '',
     };
   };
 
@@ -110,13 +114,17 @@ export default function BwaBweiModule() {
     return (
       <div className="flex flex-col items-center gap-2">
         <div
-          className={isTossing ? 'animate-cup-tumble' : ''}
-          style={isTossing ? { animationDelay: side === 'left' ? '0ms' : '90ms' } : undefined}
+          className={isTossing ? 'animate-cup-tumble-3d' : ''}
+          style={
+            isTossing
+              ? { animationDelay: side === 'left' ? '0ms' : '90ms', perspective: '600px' }
+              : { perspective: '600px' }
+          }
         >
           <img
-            src="/mascots/divination-bwabwei.webp"
+            src={face.src}
             alt={side === 'left' ? '左筊杯' : '右筊杯'}
-            className={`w-20 h-24 sm:w-24 sm:h-28 rounded-2xl object-cover shadow-2xl shadow-amber-900/40 ring-2 ring-amber-400/40 transition-transform duration-500 ${face.rotateClass}`}
+            className={`w-20 h-24 sm:w-24 sm:h-28 rounded-2xl object-cover shadow-2xl shadow-amber-900/40 ring-2 ring-amber-400/40 transition-transform duration-500 ${face.imgClass}`}
           />
         </div>
         <span
@@ -134,6 +142,29 @@ export default function BwaBweiModule() {
 
   return (
     <div className="space-y-6">
+      {/* 擲筊翻滾動畫：3D 翻轉＋上下彈跳＋落地小震動（約 1 秒，與擲筊計時一致）；
+          結尾回到完整圈數（rotateX/Y 皆為 720°），落定時不跳回，與靜止圖無縫接軌。
+          不是整張圖原地 2D 旋轉。 */}
+      <style>{`
+        @keyframes cup-tumble-3d {
+          0%   { transform: translateY(0) rotateX(0deg) rotateY(0deg); animation-timing-function: ease-out; }
+          18%  { transform: translateY(-52px) rotateX(200deg) rotateY(140deg); }
+          36%  { transform: translateY(2px) rotateX(360deg) rotateY(300deg); animation-timing-function: ease-out; }
+          54%  { transform: translateY(-30px) rotateX(540deg) rotateY(470deg); }
+          70%  { transform: translateY(2px) rotateX(660deg) rotateY(620deg); animation-timing-function: ease-out; }
+          82%  { transform: translateY(-10px) rotateX(720deg) rotateY(700deg); }
+          90%  { transform: translateY(0) rotateX(720deg) rotateY(720deg); }
+          94%  { transform: translateY(-3px) rotateX(720deg) rotateY(720deg); }
+          100% { transform: translateY(0) rotateX(720deg) rotateY(720deg); }
+        }
+        .animate-cup-tumble-3d {
+          animation: cup-tumble-3d 1s ease-in-out;
+          transform-style: preserve-3d;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-cup-tumble-3d { animation: none !important; }
+        }
+      `}</style>
       {/* 標題與計數器 */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-900/80 border border-amber-500/30">
         <div>
@@ -192,7 +223,7 @@ export default function BwaBweiModule() {
           <div className="w-80 h-80 rounded-full border-8 border-amber-400/40"></div>
         </div>
 
-        {/* 筊杯展示容器：笑臉月牙筊吉祥物圖，擲出時翻滾 1 秒後落定 */}
+        {/* 筊杯展示容器：左右各一個筊，平面用奶油扁平圖、凸面用紅色圓鼓圖，擲出時 3D 翻滾約 1 秒後落定 */}
         <div className="flex items-start justify-center gap-8 sm:gap-14 relative z-10 pt-2 pb-1 min-h-[11rem]">
           {renderCup('left')}
           {renderCup('right')}
