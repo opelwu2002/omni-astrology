@@ -130,12 +130,12 @@ export default function BirdDivinationModule() {
                   : 'translate-x-0 translate-y-0 group-hover:scale-105'
               }`}
             >
-              {/* 文鳥吉祥物圖 */}
+              {/* 文鳥吉祥物圖（主畫面大圖） */}
               <div className="relative">
                 <img
                   src="/mascots/divination-bird.webp"
                   alt="文鳥吉祥物"
-                  className={`w-20 h-20 rounded-2xl object-cover drop-shadow-lg ${
+                  className={`w-24 h-24 sm:w-28 sm:h-28 rounded-3xl object-cover drop-shadow-lg ring-2 ring-emerald-300/50 shadow-emerald-500/20 ${
                     birdState === 'pecking' ? 'animate-bird-peck' : ''
                   }`}
                 />
