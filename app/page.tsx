@@ -94,6 +94,20 @@ export default function HomePage() {
     // 檢查 URL 回調參數
     if (typeof window !== 'undefined') {
       const searchParams = new URLSearchParams(window.location.search);
+      // 深連結：獨立服務頁的「看完整報告」按鈕用 ?tab= 直接跳到對應分頁
+      const tabParam = searchParams.get('tab');
+      const validTabs = [
+        'dashboard',
+        'fourteenDimensions',
+        'divination',
+        'interpretation',
+        'synastry',
+        'timeEngine',
+        'profiles',
+      ] as const;
+      if (tabParam && (validTabs as readonly string[]).includes(tabParam)) {
+        setActiveTab(tabParam as (typeof validTabs)[number]);
+      }
       const isPaymentSuccess = searchParams.get('payment_success') === 'true';
 
       if (isPaymentSuccess) {
@@ -557,6 +571,32 @@ export default function HomePage() {
         {/* Tab 1: 命盤全景儀表板 (Dashboard) */}
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
+            {/* 五大服務獨立頁：各服務免費先測算，再引導完整報告 */}
+            <div>
+              <h2 className="text-sm font-bold text-white mb-3">五大免費測算服務</h2>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                {[
+                  { href: '/ziwei', label: '紫微斗數', desc: '十二宮命盤・命宮主星' },
+                  { href: '/bazi', label: '八字四柱', desc: '日主元神・五行力量' },
+                  { href: '/astrology', label: '西洋占星', desc: '太陽月亮上升・行星' },
+                  { href: '/tarot', label: '塔羅占卜', desc: '免註冊・單張 / 三張牌陣' },
+                  { href: '/life-number', label: '生命靈數', desc: '命運數・九宮格連線' },
+                ].map((s) => (
+                  <Link
+                    key={s.href}
+                    href={s.href}
+                    className="block bg-slate-900/80 border border-slate-800 hover:border-purple-500/60 rounded-2xl p-4 transition group"
+                  >
+                    <div className="text-sm font-bold text-white group-hover:text-purple-200">{s.label}</div>
+                    <p className="text-[11px] text-slate-400 mt-1">{s.desc}</p>
+                    <span className="text-[11px] text-purple-400 font-semibold mt-2 inline-flex items-center gap-0.5">
+                      免費測算 <ChevronRight className="w-3 h-3" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
             {/* 14 維度深度報告快捷指引橫幅 */}
             {fourteenDimensionsReport && activeProfile && (
               <div className="bg-gradient-to-r from-purple-950/60 via-slate-900 to-amber-950/40 border border-purple-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
