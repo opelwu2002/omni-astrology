@@ -72,7 +72,7 @@ export default function BwaBweiModule() {
       }
 
       setIsTossing(false);
-    }, 850);
+    }, 1000);
   };
 
   const handleReset = () => {
@@ -83,6 +83,54 @@ export default function BwaBweiModule() {
   };
 
   const outcomeData = currentResult ? BWA_BWEI_OUTCOMES[currentResult] : null;
+
+  // 筊杯最終朝向：以資料的 blockState 為準（聖筊左平右凸、笑筊雙平、陰筊雙凸、立筊直立），
+  // 動畫結束狀態必與邏輯結果一致，不可動畫一種、文字另一種
+  const cupConfig = (side: 'left' | 'right') => {
+    if (outcomeData?.blockState === 'upright') {
+      return {
+        label: '立',
+        narrow: true,
+        cls: 'bg-amber-400 border-white shadow-amber-400/80 shadow-2xl rotate-0',
+      };
+    }
+    const face = outcomeData?.blockState?.[side];
+    if (face === 'convex') {
+      return {
+        label: side === 'right' && currentResult === 'sheng' ? '陰 (凸)' : '凸',
+        narrow: false,
+        cls: `bg-gradient-to-tr from-slate-800 via-stone-700 to-stone-600 border-stone-400 ${
+          side === 'left' ? 'rotate-45' : '-rotate-45'
+        }`,
+      };
+    }
+    // 平面朝上（或尚未擲筊的預設）
+    return {
+      label: side === 'left' && currentResult === 'sheng' ? '陽 (平)' : '平',
+      narrow: false,
+      cls: `bg-gradient-to-tr from-rose-800 via-red-600 to-amber-500 border-amber-300 ${
+        side === 'left' ? 'rotate-12' : '-rotate-12'
+      }`,
+    };
+  };
+
+  const renderCup = (side: 'left' | 'right') => {
+    const cfg = cupConfig(side);
+    const shape = cfg.narrow
+      ? 'w-10 h-32 rounded-full'
+      : side === 'left'
+      ? 'w-20 h-28 sm:w-24 sm:h-32 rounded-[50%_50%_20%_20%]'
+      : 'w-20 h-28 sm:w-24 sm:h-32 rounded-[20%_20%_50%_50%]';
+    return (
+      <div
+        className={`${shape} flex items-center justify-center shadow-2xl transition-all duration-500 border-2 ${cfg.cls}`}
+      >
+        <span className="font-bold text-white text-xs drop-shadow select-none">
+          {currentResult ? cfg.label : '聖筊'}
+        </span>
+      </div>
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -146,76 +194,31 @@ export default function BwaBweiModule() {
 
         {/* 筊杯展示容器 */}
         <div className="h-44 flex items-center justify-center gap-6 sm:gap-10 relative z-10">
-          {/* 左筊瓣 */}
+          {/* 左筊瓣：擲出時翻滾 1 秒後落定，落定朝向由 blockState 決定 */}
           <div
-            className={`transition-all duration-700 ease-out transform ${
-              isTossing
-                ? 'animate-bounce -translate-y-12 rotate-180 scale-90 opacity-70'
-                : 'translate-y-0 scale-100 opacity-100'
-            }`}
+            className={isTossing ? 'animate-cup-tumble' : ''}
+            style={isTossing ? { animationDelay: '0ms' } : undefined}
           >
-            <div
-              className={`w-20 h-28 sm:w-24 sm:h-32 rounded-[50%_50%_20%_20%] flex items-center justify-center shadow-2xl transition-all duration-500 border-2 ${
-                currentResult === 'sheng'
-                  ? 'bg-gradient-to-tr from-rose-800 via-red-600 to-amber-500 border-amber-300 rotate-12'
-                  : currentResult === 'xiao'
-                  ? 'bg-gradient-to-tr from-amber-700 via-amber-600 to-yellow-500 border-yellow-300 -rotate-12'
-                  : currentResult === 'yin'
-                  ? 'bg-gradient-to-tr from-slate-800 via-stone-700 to-stone-600 border-stone-400 rotate-45'
-                  : currentResult === 'li'
-                  ? 'w-10 h-32 bg-amber-400 border-white shadow-amber-400/80 shadow-2xl rotate-0'
-                  : 'bg-gradient-to-tr from-red-800 to-amber-600 border-amber-400/50 rotate-12'
-              }`}
-            >
-              <span className="font-bold text-white text-xs drop-shadow select-none">
-                {currentResult === 'sheng'
-                  ? '陽 (平)'
-                  : currentResult === 'xiao'
-                  ? '平'
-                  : currentResult === 'yin'
-                  ? '凸'
-                  : currentResult === 'li'
-                  ? '立'
-                  : '聖筊'}
-              </span>
-            </div>
+            {renderCup('left')}
           </div>
 
           {/* 右筊瓣 */}
           <div
-            className={`transition-all duration-700 ease-out transform ${
-              isTossing
-                ? 'animate-bounce -translate-y-12 -rotate-180 scale-90 opacity-70'
-                : 'translate-y-0 scale-100 opacity-100'
-            }`}
+            className={isTossing ? 'animate-cup-tumble' : ''}
+            style={isTossing ? { animationDelay: '90ms' } : undefined}
           >
-            <div
-              className={`w-20 h-28 sm:w-24 sm:h-32 rounded-[20%_20%_50%_50%] flex items-center justify-center shadow-2xl transition-all duration-500 border-2 ${
-                currentResult === 'sheng'
-                  ? 'bg-gradient-to-bl from-slate-800 via-red-950 to-stone-800 border-amber-400/40 -rotate-12'
-                  : currentResult === 'xiao'
-                  ? 'bg-gradient-to-bl from-amber-700 via-amber-600 to-yellow-500 border-yellow-300 rotate-12'
-                  : currentResult === 'yin'
-                  ? 'bg-gradient-to-bl from-slate-800 via-stone-700 to-stone-600 border-stone-400 -rotate-45'
-                  : currentResult === 'li'
-                  ? 'w-10 h-32 bg-amber-400 border-white shadow-amber-400/80 shadow-2xl rotate-0'
-                  : 'bg-gradient-to-bl from-red-950 to-stone-900 border-amber-400/50 -rotate-12'
-              }`}
-            >
-              <span className="font-bold text-white text-xs drop-shadow select-none">
-                {currentResult === 'sheng'
-                  ? '陰 (凸)'
-                  : currentResult === 'xiao'
-                  ? '平'
-                  : currentResult === 'yin'
-                  ? '凸'
-                  : currentResult === 'li'
-                  ? '立'
-                  : '聖筊'}
-              </span>
-            </div>
+            {renderCup('right')}
           </div>
         </div>
+
+        {/* 落定結果徽章：動畫結束後顯示，與邏輯結果同一來源 */}
+        {currentResult && outcomeData && !isTossing && (
+          <div className="mt-2 relative z-10 animate-fade-in">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/30">
+              結果：{outcomeData.name}
+            </span>
+          </div>
+        )}
 
         {/* 拋擲按鈕 */}
         <div className="mt-4 relative z-10 flex flex-col items-center gap-2">
