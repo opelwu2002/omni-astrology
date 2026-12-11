@@ -88,16 +88,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   ) => {
     set({ isLoading: true });
     try {
-      // 100% 直通傳遞前端真實表單輸入，嚴格禁止任何假資料 (Mock Data) 或預設值填入
+      // 註冊瘦身（第一階段 1-3）：註冊只傳 Email＋密碼。
+      // 姓名、電話、公司、統編、行業、地址改到結帳／開立發票時才填；
+      // 後端 createUser 未傳姓名時以 Email 前綴為預設顯示名稱。
       const payload = {
-        name: params.name?.trim() || '',
         email: params.email?.trim().toLowerCase() || '',
         password: params.password || '',
-        phone: params.phone?.trim() || '',
-        company: params.company?.trim() || undefined,
-        taxId: params.taxId?.trim() || undefined,
-        industry: params.industry || '',
-        address: params.address?.trim() || '',
       };
 
       const res = await fetch('/api/auth/register', {
