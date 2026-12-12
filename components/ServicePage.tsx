@@ -17,6 +17,7 @@ import ZiweiChart from '@/components/charts/ZiweiChart';
 import BaziCard from '@/components/charts/BaziCard';
 import NumerologyCard from '@/components/charts/NumerologyCard';
 import TarotModule from '@/components/divination/TarotModule';
+import DeepReadingPanel from '@/components/DeepReadingPanel';
 
 export type ServiceKey = 'ziwei' | 'bazi' | 'astrology' | 'tarot' | 'life-number';
 
@@ -327,6 +328,16 @@ export default function ServicePage({ service }: { service: ServiceKey }) {
             ))}
           {service === 'tarot' && <TarotModule />}
         </div>
+
+        {/* 深度解讀：引用命盤細節＋依所選問題給重點與行動建議（免費） */}
+        <DeepReadingPanel
+          service={service}
+          ziwei={ziweiChartData}
+          bazi={baziChartData}
+          western={westernChartData}
+          numerology={numerologyChartData}
+          gender={activeProfile?.gender ?? null}
+        />
 
         {/* 換一組出生資料（命盤類服務）；還沒有命盤時預設展開，直接輸入即可測算 */}
         {service !== 'tarot' && (

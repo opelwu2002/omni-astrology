@@ -15,6 +15,12 @@ import CheckoutModal from '@/components/payment/CheckoutModal';
 import SanctuaryDrawer from '@/components/SanctuaryDrawer';
 import LegalDisclaimerModal from '@/components/LegalDisclaimerModal';
 import { useAuthStore } from '@/store/useAuthStore';
+import {
+  useProfileStore,
+  QUESTION_INTENT_LABELS,
+  type QuestionIntent,
+} from '@/store/useProfileStore';
+import { buildIntentFocusSummary } from '@/lib/deepReading';
 import { consumeFreeDeepRead, getFreeDeepReads } from '@/lib/referral';
 import {
   Sparkles,
@@ -45,6 +51,8 @@ import {
   ShieldCheck,
   Bookmark,
   Moon,
+  Coins,
+  CalendarRange,
 } from 'lucide-react';
 
 interface Props {
@@ -89,6 +97,20 @@ export default function InterpretationView({
 
   const user = useAuthStore((state) => state.user);
   const checkAuth = useAuthStore((state) => state.checkAuth);
+
+  // 使用者最想問的問題（首頁三步引導選的，與各服務頁共用同一 store）：
+  // 決定下方「問題重點卡」的段落與行動建議，不影響付費牆與價格。
+  const intent = useProfileStore((state) => state.intent);
+  const setIntent = useProfileStore((state) => state.setIntent);
+  const intentFocus = buildIntentFocusSummary({
+    intent,
+    sunSign,
+    moonSign,
+    risingSign,
+    dayMaster,
+    mingMajorStar,
+    destinyNumber,
+  });
 
   // 付費解鎖狀態管理 (儲存於 localStorage 以保持會話持久)
   const [unlockedTiers, setUnlockedTiers] = useState<string[]>(['free']);
@@ -369,6 +391,54 @@ export default function InterpretationView({
           </span>
         </div>
       )}
+
+      {/* 依所選問題的重點卡（免費）：引用命盤摘要，重點與建議隨問題切換 */}
+      <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-pink-500/10 via-purple-950/50 to-violet-500/10 border border-pink-400/30">
+        <div className="flex flex-wrap items-center gap-2 mb-3" role="group" aria-label="你最想問的問題">
+          {(
+            [
+              { key: 'love' as QuestionIntent, icon: Heart },
+              { key: 'career' as QuestionIntent, icon: Briefcase },
+              { key: 'wealth' as QuestionIntent, icon: Coins },
+              { key: 'health' as QuestionIntent, icon: Activity },
+              { key: 'year' as QuestionIntent, icon: CalendarRange },
+            ]
+          ).map(({ key, icon: Icon }) => {
+            const active = intent === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setIntent(active ? null : key)}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-md shadow-fuchsia-500/30'
+                    : 'bg-white/5 text-violet-200/80 border border-white/15 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {QUESTION_INTENT_LABELS[key]}
+              </button>
+            );
+          })}
+        </div>
+        <h4 className="text-sm sm:text-base font-extrabold text-white">{intentFocus.title}</h4>
+        <p className="text-xs sm:text-sm text-violet-100/90 leading-relaxed mt-1.5">
+          {intentFocus.body}
+        </p>
+        <ul className="mt-3 space-y-1.5">
+          {intentFocus.actions.map((action) => (
+            <li
+              key={action}
+              className="flex items-start gap-2 text-xs sm:text-sm text-violet-100/90 leading-relaxed"
+            >
+              <Check className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
+              <span>{action}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/* 四大核心維度 Tab 切換 */}
       <div className="flex flex-wrap gap-2 mb-6">

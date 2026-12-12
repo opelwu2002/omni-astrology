@@ -164,10 +164,15 @@ function initUsers(): User[] {
 
 // 初始化系統稽核日誌
 function initAuditLogs(): AuditLog[] {
+  // 記憶體快取優先：Vercel 唯讀檔案系統下，新增的日誌只存在快取，
+  // 若每次都重讀檔案，剛寫入的日誌會立刻消失（後台永遠看不到新紀錄）。
+  if (cachedAuditLogs) return cachedAuditLogs;
   if (fs.existsSync(AUDIT_LOGS_FILE)) {
     try {
       const content = fs.readFileSync(AUDIT_LOGS_FILE, 'utf-8');
-      return JSON.parse(content);
+      const parsed: AuditLog[] = JSON.parse(content);
+      cachedAuditLogs = parsed;
+      return parsed;
     } catch {
       // 容錯重建
     }
@@ -199,6 +204,7 @@ function initAuditLogs(): AuditLog[] {
   ];
 
   safeWriteFileSync(AUDIT_LOGS_FILE, initialLogs);
+  cachedAuditLogs = initialLogs;
   return initialLogs;
 }
 
@@ -219,18 +225,22 @@ export function addAuditLog(
     ...log,
   };
   logs.unshift(newLog);
-  // 保留最新 1000 筆日誌
+  // 保留最新 1000 筆日誌，並同步更新記憶體快取（唯讀環境靠快取存活）
   const trimmed = logs.slice(0, 1000);
+  cachedAuditLogs = trimmed;
   safeWriteFileSync(AUDIT_LOGS_FILE, trimmed);
   return newLog;
 }
 
 // 初始化系統統計數據
 function initStats(): SystemStats {
+  if (cachedStats) return cachedStats;
   if (fs.existsSync(STATS_FILE)) {
     try {
       const content = fs.readFileSync(STATS_FILE, 'utf-8');
-      return JSON.parse(content);
+      const parsed: SystemStats = JSON.parse(content);
+      cachedStats = parsed;
+      return parsed;
     } catch {
       // 容錯
     }
@@ -285,6 +295,7 @@ function initStats(): SystemStats {
   };
 
   safeWriteFileSync(STATS_FILE, initialStats);
+  cachedStats = initialStats;
   return initialStats;
 }
 
@@ -742,6 +753,13 @@ export function revokeUserTier(
         targetUser.unlockedTiers = ['free'];
       }
       saveUsers(users);
+      // saveUsers 在 Vercel 只更新快取，必須同步提交 GitHub 才會跨實例持久
+      commitUsersToGithub(
+        users,
+        `chore(db): 退款收回會員 ${targetUser.email} 之 ${tier} 權限`
+      ).catch((err) => {
+        console.warn('[db] revokeUserTier 提交 GitHub 警告:', err?.message);
+      });
     }
   } catch {
     // 容錯處理
@@ -750,6 +768,9 @@ export function revokeUserTier(
 
 // 讀取會員雲端命盤檔案
 export function getUserProfiles(userId: string): UserProfile[] {
+  // 同一實例內剛同步的命盤先從快取讀（Vercel 唯讀下檔案寫入是 no-op，
+  // 只讀檔案會讓「同步成功」後立刻讀不到）。
+  if (cachedUserProfiles[userId]) return cachedUserProfiles[userId];
   if (!fs.existsSync(USER_PROFILES_FILE)) return [];
   try {
     const list: UserProfileStorage[] = JSON.parse(
@@ -780,6 +801,7 @@ export function saveUserProfiles(userId: string, profiles: UserProfile[]): void 
     list.push({ userId, profiles, updatedAt: Date.now() });
   }
 
+  cachedUserProfiles[userId] = profiles;
   safeWriteFileSync(USER_PROFILES_FILE, list);
 }
 
@@ -926,9 +948,15 @@ export function getDbContent(fileName: string): string {
 
 // 初始化預設訂單
 function initOrders(): Order[] {
+  // 記憶體快取優先：所有訂單異動（補單/退款/發票/金額）都作用在快取陣列上，
+  // 路由再把 getOrders() 同步回 GitHub。若每次重讀檔案，Vercel 唯讀下
+  // 異動會消失，且同步回 GitHub 的會是舊資料（甚至覆蓋遠端較新訂單）。
+  if (cachedOrders) return cachedOrders;
   if (fs.existsSync(ORDERS_FILE)) {
     try {
-      return JSON.parse(fs.readFileSync(ORDERS_FILE, 'utf-8'));
+      const parsed: Order[] = JSON.parse(fs.readFileSync(ORDERS_FILE, 'utf-8'));
+      cachedOrders = parsed;
+      return parsed;
     } catch {
       // 容錯
     }
@@ -962,12 +990,23 @@ function initOrders(): Order[] {
   ];
 
   safeWriteFileSync(ORDERS_FILE, initialOrders);
+  cachedOrders = initialOrders;
   return initialOrders;
 }
 
 // 取得所有訂單
 export function getOrders(): Order[] {
   return initOrders();
+}
+
+/**
+ * 以外部最新訂單清單（例如剛從 GitHub 讀回的 data/orders.json）種子化快取。
+ * 後台異動前先呼叫，確保異動作用在最新資料上、同步回 GitHub 時不覆蓋新訂單。
+ */
+export function seedOrdersCache(orders: Order[]): void {
+  if (Array.isArray(orders) && orders.length > 0) {
+    cachedOrders = orders;
+  }
 }
 
 // 依據訂單編號尋找訂單
@@ -1088,6 +1127,13 @@ function unlockUserTier(userId: string, userEmail: string, tier: UnlockTier): vo
         tiers.push(tier);
         targetUser.unlockedTiers = tiers;
         saveUsers(users);
+        // 同 revokeUserTier：提交 GitHub 才會跨實例持久（付款解鎖不能只活在快取）
+        commitUsersToGithub(
+          users,
+          `chore(db): 付款解鎖會員 ${targetUser.email} 之 ${tier} 權限`
+        ).catch((err) => {
+          console.warn('[db] unlockUserTier 提交 GitHub 警告:', err?.message);
+        });
       }
     }
   } catch {
@@ -1196,6 +1242,7 @@ export function deleteOrder(orderNumber: string, revokeTier: boolean = true): bo
   }
 
   orders = orders.filter((o) => o.orderNumber !== orderNumber);
+  cachedOrders = orders;
   safeWriteFileSync(ORDERS_FILE, orders);
   return true;
 }
@@ -1260,10 +1307,15 @@ export function getInvoices(): Order[] {
 
 // 取得綠界第三方支付配置
 export function getPaymentConfig(): PaymentConfig {
+  // 快取優先：後台儲存後同一實例的結帳/回調驗證立刻吃到新設定；
+  // 冷啟動後仍會回到檔案/預設值（持久化需改走環境變數，見後台提示）。
+  if (cachedPaymentConfig) return cachedPaymentConfig;
   if (fs.existsSync(PAYMENT_CONFIG_FILE)) {
     try {
       const content = fs.readFileSync(PAYMENT_CONFIG_FILE, 'utf-8');
-      return JSON.parse(content);
+      const parsed: PaymentConfig = JSON.parse(content);
+      cachedPaymentConfig = parsed;
+      return parsed;
     } catch {
       // 容錯
     }
@@ -1278,6 +1330,7 @@ export function getPaymentConfig(): PaymentConfig {
   };
 
   safeWriteFileSync(PAYMENT_CONFIG_FILE, defaultConfig);
+  cachedPaymentConfig = defaultConfig;
   return defaultConfig;
 }
 
@@ -1289,17 +1342,22 @@ export function savePaymentConfig(config: Partial<PaymentConfig>): PaymentConfig
     ...config,
     updatedAt: Date.now(),
   };
+  cachedPaymentConfig = updated;
   safeWriteFileSync(PAYMENT_CONFIG_FILE, updated);
   return updated;
 }
 
 // 讀取 Webhook 回調除錯日誌
 export function getWebhookLogs(): WebhookLog[] {
+  if (cachedWebhookLogs) {
+    return [...cachedWebhookLogs].sort((a, b) => b.timestamp - a.timestamp);
+  }
   if (fs.existsSync(WEBHOOK_LOGS_FILE)) {
     try {
       const content = fs.readFileSync(WEBHOOK_LOGS_FILE, 'utf-8');
       const list: WebhookLog[] = JSON.parse(content);
-      return list.sort((a, b) => b.timestamp - a.timestamp);
+      cachedWebhookLogs = list;
+      return [...list].sort((a, b) => b.timestamp - a.timestamp);
     } catch {
       // 容錯
     }
@@ -1325,6 +1383,7 @@ export function getWebhookLogs(): WebhookLog[] {
   ];
 
   safeWriteFileSync(WEBHOOK_LOGS_FILE, initialLogs);
+  cachedWebhookLogs = initialLogs;
   return initialLogs;
 }
 
@@ -1339,8 +1398,9 @@ export function addWebhookLog(
     ...log,
   };
   logs.unshift(newLog);
-  // 保留最新 300 筆
+  // 保留最新 300 筆，並同步更新記憶體快取（唯讀環境靠快取存活）
   const trimmed = logs.slice(0, 300);
+  cachedWebhookLogs = trimmed;
   safeWriteFileSync(WEBHOOK_LOGS_FILE, trimmed);
   return newLog;
 }

@@ -110,9 +110,9 @@ export default function AdminPage() {
   // 金流設定與 Webhook 狀態
   const [paymentConfig, setPaymentConfig] = useState<PaymentConfig>({
     mode: 'sandbox',
-    merchantId: '3456197',
-    hashKey: 'RttngL4823khpLRX',
-    hashIV: 'skQe3yMoSOuyMxRO',
+    merchantId: '',
+    hashKey: '',
+    hashIV: '',
     updatedAt: Date.now(),
   });
   const [webhookLogsList, setWebhookLogsList] = useState<WebhookLog[]>([]);
@@ -562,7 +562,7 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (data.success) {
-        showFeedback('success', '綠界金流配置已成功儲存並即時生效！');
+        showFeedback('success', data.message || '綠界金流配置已儲存並於目前伺服器實例生效。');
         fetchPaymentConfig();
         fetchAuditLogs();
       } else {
@@ -1292,7 +1292,7 @@ export default function AdminPage() {
       });
       const data = await res.json();
       if (data.success) {
-        setDbSavedMessage('資料庫文本已成功儲存並即時生效！');
+        setDbSavedMessage(data.message || '資料庫文本已儲存至 GitHub 倉庫，待重新部署後生效。');
         setTimeout(() => setDbSavedMessage(''), 3000);
       } else {
         showFeedback('error', data.error || '儲存失敗');
@@ -2763,7 +2763,7 @@ export default function AdminPage() {
                     綠界科技 (ECPay) 支付參數動態維護
                   </h3>
                   <p className="text-xs text-slate-400 mt-0.5">
-                    儲存後立即於 `/api/payment/ecpay-checkout` 與回調驗證生效，無需重新編譯部屬
+                    儲存後於目前伺服器實例的結帳與回調驗證即刻生效；重新部署或冷啟動後會回到預設值，正式上線請改以環境變數設定
                   </p>
                 </div>
                 <span className="text-xs font-mono text-slate-400">
@@ -3037,7 +3037,7 @@ export default function AdminPage() {
                   四大命理文本庫 JSON 線上即時維護
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  修改儲存後立即於全站測算報告中熱生效，無須重新編譯部屬
+                  修改儲存後會 commit 至 GitHub 倉庫，待網站重新部署完成後於全站測算報告生效
                 </p>
               </div>
 

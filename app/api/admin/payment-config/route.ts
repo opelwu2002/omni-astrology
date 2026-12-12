@@ -67,7 +67,12 @@ export async function POST(request: Request) {
     return NextResponse.json({
       success: true,
       config: updated,
-      message: '綠界金流配置已成功儲存並即刻生效！',
+      // 誠實揭露：設定只存在伺服器記憶體/檔案，Vercel 重新部署或冷啟動後會回到預設值。
+      // HashKey/HashIV 是金鑰，絕不可比照訂單 commit 到 GitHub 倉庫；
+      // 正式上線請改由環境變數注入（需使用者提供正式商家設定）。
+      persisted: false,
+      message:
+        '綠界金流配置已儲存並於目前伺服器實例即刻生效；但重新部署或冷啟動後會回到預設值。正式上線請改以環境變數設定商家代號與金鑰。',
     });
   } catch (error: any) {
     return NextResponse.json(

@@ -9,12 +9,39 @@ import {
   updateInvoiceData,
   createManualInvoice,
   addAuditLog,
+  seedOrdersCache,
 } from '@/lib/db';
 import { InvoiceStatus } from '@/types/auth';
 import { getFileFromGitHub, saveFileToGitHub } from '@/lib/github-db';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+
+// 異動前先以 GitHub 最新訂單種子化快取，避免用舊資料覆蓋遠端新訂單
+async function seedOrdersFromGithub() {
+  try {
+    const { data: remoteOrders } = await getFileFromGitHub<any[]>('data/orders.json', []);
+    if (Array.isArray(remoteOrders) && remoteOrders.length > 0) {
+      seedOrdersCache(remoteOrders);
+    }
+  } catch (err: any) {
+    console.warn('[invoices/seed] 讀取 GitHub 訂單警示:', err?.message);
+  }
+}
+
+// 同步訂單/發票變更至 GitHub 倉庫，回傳是否真的持久化成功
+async function syncOrdersToGithub(commitMsg: string): Promise<boolean> {
+  try {
+    await saveFileToGitHub('data/orders.json', getOrders(), commitMsg);
+    return true;
+  } catch (err: any) {
+    console.warn('[invoices/github-sync] GitHub 同步警示:', err?.message);
+    return false;
+  }
+}
+
+const SYNC_FAIL_SUFFIX =
+  '（注意：同步至 GitHub 倉庫失敗，此變更目前只存在伺服器記憶體，重新部署後可能消失，請確認 GITHUB_TOKEN 設定後重新操作。）';
 
 /**
  * 管理員紙本發票與掛號物流 API 端點
@@ -72,6 +99,7 @@ export async function POST(request: Request) {
       );
     }
 
+    await seedOrdersFromGithub();
     const order = createManualInvoice({
       orderNumber,
       type,
@@ -94,10 +122,15 @@ export async function POST(request: Request) {
       details: `手動新建紙本發票：收件人「${recipientName}」、地址「${postalCode} ${address}」${orderNumber ? `（關聯訂單 ${orderNumber}）` : ''}`,
     });
 
+    const persisted = await syncOrdersToGithub(
+      `feat(invoices): 手動開立紙本發票 ${order.orderNumber}`
+    );
+
     return NextResponse.json({
       success: true,
+      persisted,
       order,
-      message: '紙本發票開立成功！',
+      message: `紙本發票開立成功！${persisted ? '' : SYNC_FAIL_SUFFIX}`,
     });
   } catch (error: any) {
     return NextResponse.json(
@@ -125,6 +158,7 @@ export async function PATCH(request: Request) {
       );
     }
 
+    await seedOrdersFromGithub();
     const updated = updateInvoiceStatus(
       orderNumber,
       invoiceStatus as InvoiceStatus,
@@ -155,10 +189,15 @@ export async function PATCH(request: Request) {
       details: `推進發票狀態為「${statusNames[invoiceStatus as InvoiceStatus] || invoiceStatus}」${trackingNumber ? `（掛號單號：${trackingNumber}）` : ''}`,
     });
 
+    const persisted = await syncOrdersToGithub(
+      `chore(invoices): 發票 ${orderNumber} 狀態更新為 ${invoiceStatus}`
+    );
+
     return NextResponse.json({
       success: true,
+      persisted,
       order: updated,
-      message: `已成功將發票狀態更新為「${statusNames[invoiceStatus as InvoiceStatus] || invoiceStatus}」`,
+      message: `已成功將發票狀態更新為「${statusNames[invoiceStatus as InvoiceStatus] || invoiceStatus}」${persisted ? '' : SYNC_FAIL_SUFFIX}`,
     });
   } catch (error: any) {
     return NextResponse.json(
@@ -186,6 +225,7 @@ export async function PUT(request: Request) {
       );
     }
 
+    await seedOrdersFromGithub();
     const updated = updateInvoiceData(orderNumber, invoiceData);
     if (!updated) {
       return NextResponse.json(
@@ -203,16 +243,15 @@ export async function PUT(request: Request) {
       details: `修改訂單 ${orderNumber} 發票收件資料：收件人「${invoiceData.recipientName || ''}」、電話「${invoiceData.recipientPhone || ''}」、地址「${invoiceData.address || ''}」`,
     });
 
-    try {
-      await saveFileToGitHub('data/orders.json', getOrders(), `chore(invoices): 修改訂單 ${orderNumber} 發票收件資料`);
-    } catch (err: any) {
-      console.warn('[invoices/put] GitHub 同步警示:', err?.message);
-    }
+    const persisted = await syncOrdersToGithub(
+      `chore(invoices): 修改訂單 ${orderNumber} 發票收件資料`
+    );
 
     return NextResponse.json({
       success: true,
+      persisted,
       order: updated,
-      message: '發票寄送資料已成功儲存更新！',
+      message: `發票寄送資料已成功儲存更新！${persisted ? '' : SYNC_FAIL_SUFFIX}`,
     });
   } catch (error: any) {
     return NextResponse.json(

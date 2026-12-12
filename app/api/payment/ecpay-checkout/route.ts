@@ -17,10 +17,24 @@ export async function POST(request: Request) {
     const {
       tier = 'level2' as UnlockTier,
       tierName = '初階深度解析報告',
-      amount = 199,
       invoice,
       agreedToTerms,
     } = body;
+
+    // 金額一律由伺服器依方案決定（現行寫死價格，不因本次修改而變動），
+    // 不信任前端傳入的 amount，避免竄改金額以低價解鎖高階方案。
+    const TIER_PRICES: Record<string, number> = {
+      level2: 199,
+      synastry_addon: 399,
+      level3: 699,
+    };
+    const amount = TIER_PRICES[tier as string];
+    if (amount === undefined) {
+      return NextResponse.json(
+        { success: false, error: '無效的方案代碼，請重新整理頁面後再試。' },
+        { status: 400 }
+      );
+    }
 
     // 1. 法律第一層防護檢核：強制勾選免責聲明與服務條款
     if (!agreedToTerms) {

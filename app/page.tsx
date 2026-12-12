@@ -678,6 +678,48 @@ export default function HomePage() {
               </div>
             </div>
 
+            {/* 每日運勢＋周邊服務入口 */}
+            <div>
+              <h2 className="text-base font-extrabold text-white mb-3 flex items-center gap-2"><span className="twinkle text-amber-200" aria-hidden="true">✦</span>每日運勢與周邊服務<span className="twinkle text-pink-300" aria-hidden="true">✦</span></h2>
+              <Link
+                href="/daily"
+                className="block bg-gradient-to-r from-amber-300/15 via-[#241a45] to-pink-400/15 border border-amber-300/30 hover:border-amber-300/60 rounded-3xl p-4 sm:p-5 transition group shadow-[0_4px_20px_rgba(251,191,36,0.08)] mb-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <div className="text-sm sm:text-base font-extrabold text-white group-hover:text-amber-200">☀️ 每日運勢卡</div>
+                    <p className="text-[11px] sm:text-xs text-slate-300 mt-1">輸入生日抽今日運勢：五維分數、幸運色、宜忌與本週三件小事，免費免登入，還能一鍵分享。</p>
+                  </div>
+                  <span className="text-xs text-amber-200 font-bold shrink-0 inline-flex items-center gap-0.5">抽今日運勢 <ChevronRight className="w-3.5 h-3.5" /></span>
+                </div>
+              </Link>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                {[
+                  { href: '/dream', label: '周公解夢', desc: '夢見蛇、掉牙、前任是什麼意思？', dot: 'from-indigo-400 to-violet-400' },
+                  { href: '/name', label: '姓名學五格', desc: '天格人格地格，一秒看名字能量', dot: 'from-rose-300 to-pink-400' },
+                  { href: '/auspicious-days', label: '黃道吉日擇日', desc: '結婚、開業、搬家挑好日子', dot: 'from-amber-300 to-yellow-400' },
+                  { href: '/fengshui', label: '風水方位', desc: '依出生年看你的吉方與佈置', dot: 'from-emerald-300 to-green-400' },
+                  { href: '/tarot-diary', label: '塔羅日記', desc: '每日一牌，記錄心情與事件', dot: 'from-fuchsia-400 to-purple-400' },
+                  { href: '/wishing-wall', label: '許願牆', desc: '掛上心願，實現了來還願', dot: 'from-sky-300 to-cyan-400' },
+                  { href: '/synastry-invite', label: '合盤邀請', desc: '傳連結給對方，一起看配對', dot: 'from-pink-400 to-rose-400' },
+                  { href: '/reports', label: '深度報告', desc: '流年・合盤・命名詳批即將推出', dot: 'from-violet-400 to-indigo-400' },
+                ].map((s) => (
+                  <Link
+                    key={s.href}
+                    href={s.href}
+                    className="block bg-white/[0.05] border border-white/10 hover:border-pink-300/50 rounded-3xl p-4 transition group shadow-[0_4px_20px_rgba(217,70,239,0.06)] hover:shadow-[0_8px_28px_rgba(217,70,239,0.14)]"
+                  >
+                    <div className={`w-9 h-9 rounded-2xl bg-gradient-to-br ${s.dot} flex items-center justify-center text-white text-sm shadow-md mb-2.5`} aria-hidden="true">✦</div>
+                    <div className="text-sm font-bold text-white group-hover:text-pink-200">{s.label}</div>
+                    <p className="text-[11px] text-slate-400 mt-1">{s.desc}</p>
+                    <span className="text-[11px] text-pink-300 font-semibold mt-2 inline-flex items-center gap-0.5">
+                      免費使用 <ChevronRight className="w-3 h-3" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
             {/* 14 維度深度報告快捷指引橫幅 */}
             {fourteenDimensionsReport && activeProfile && (
               <div className="bg-gradient-to-r from-fuchsia-400/15 via-[#241a45] to-amber-300/10 border border-fuchsia-300/30 rounded-3xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">

@@ -11,6 +11,7 @@ import {
   deleteOrder,
   revokeUserTier,
   addAuditLog,
+  seedOrdersCache,
 } from '@/lib/db';
 import { UnlockTier, InvoiceInfo } from '@/types/auth';
 import { getFileFromGitHub, saveFileToGitHub } from '@/lib/github-db';
@@ -65,6 +66,7 @@ export async function POST(request: Request) {
       );
     }
 
+    await seedOrdersFromGithub();
     const newOrder = createManualOrder({
       userId,
       userEmail: userEmail.trim(),
@@ -86,16 +88,18 @@ export async function POST(request: Request) {
       details: `手動人工補單：客戶 ${newOrder.userEmail}，方案 ${newOrder.tierName}，金額 NT$ ${newOrder.amount}，付款方式：${newOrder.paymentMethod}，狀態：${newOrder.status}`,
     });
 
-    try {
-      await saveFileToGitHub('data/orders.json', getOrders(), `feat(orders): 新增人工補單 ${newOrder.orderNumber}`);
-    } catch (err: any) {
-      console.warn('[orders/post] GitHub 同步警示:', err?.message);
-    }
+    const persisted = await syncOrdersToGithub(
+      `feat(orders): 新增人工補單 ${newOrder.orderNumber}`
+    );
 
     return NextResponse.json({
       success: true,
+      persisted,
       order: newOrder,
-      message: '離線訂單建立成功！' + (newOrder.status === 'paid' ? ' 已自動解鎖會員權限。' : ''),
+      message:
+        '離線訂單建立成功！' +
+        (newOrder.status === 'paid' ? ' 已自動解鎖會員權限。' : '') +
+        (persisted ? '' : SYNC_FAIL_SUFFIX),
     });
   } catch (error: any) {
     return NextResponse.json(
@@ -105,14 +109,31 @@ export async function POST(request: Request) {
   }
 }
 
-// 輔助函式：同步訂單變更至 GitHub 倉庫
-async function syncOrdersToGithub(commitMsg: string) {
+// 輔助函式：異動前先以 GitHub 最新訂單種子化快取，避免用舊資料覆蓋遠端新訂單
+async function seedOrdersFromGithub() {
   try {
-    await saveFileToGitHub('data/orders.json', getOrders(), commitMsg);
+    const { data: remoteOrders } = await getFileFromGitHub<any[]>('data/orders.json', []);
+    if (Array.isArray(remoteOrders) && remoteOrders.length > 0) {
+      seedOrdersCache(remoteOrders);
+    }
   } catch (err: any) {
-    console.warn('[orders/github-sync] GitHub 同步警示:', err?.message);
+    console.warn('[orders/seed] 讀取 GitHub 訂單警示:', err?.message);
   }
 }
+
+// 輔助函式：同步訂單變更至 GitHub 倉庫，回傳是否真的持久化成功
+async function syncOrdersToGithub(commitMsg: string): Promise<boolean> {
+  try {
+    await saveFileToGitHub('data/orders.json', getOrders(), commitMsg);
+    return true;
+  } catch (err: any) {
+    console.warn('[orders/github-sync] GitHub 同步警示:', err?.message);
+    return false;
+  }
+}
+
+const SYNC_FAIL_SUFFIX =
+  '（注意：同步至 GitHub 倉庫失敗，此變更目前只存在伺服器記憶體，重新部署後可能消失，請確認 GITHUB_TOKEN 設定後重新操作。）';
 
 // 修改訂單內容（包含發票資訊、金額、方案或退款作廢）
 export async function PATCH(request: Request) {
@@ -128,6 +149,8 @@ export async function PATCH(request: Request) {
     if (!orderNumber) {
       return NextResponse.json({ success: false, error: '缺少訂單編號' }, { status: 400 });
     }
+
+    await seedOrdersFromGithub();
 
     // 1. 處理退款（自動連動收回會員報告解鎖權限）
     if (action === 'refund') {
@@ -145,12 +168,13 @@ export async function PATCH(request: Request) {
         details: `訂單退款：已標記訂單 ${orderNumber} 為已退款，並自動收回會員 ${updated.userEmail} 之 ${updated.tier} 方案解鎖權限`,
       });
 
-      await syncOrdersToGithub(`chore(orders): 訂單 ${orderNumber} 退款作廢`);
+      const persisted = await syncOrdersToGithub(`chore(orders): 訂單 ${orderNumber} 退款作廢`);
 
       return NextResponse.json({
         success: true,
         order: updated,
-        message: `訂單 ${orderNumber} 已成功退款，並自動收回該會員報告觀看權限！`,
+        persisted,
+        message: `訂單 ${orderNumber} 已成功退款，並自動收回該會員報告觀看權限！${persisted ? '' : SYNC_FAIL_SUFFIX}`,
       });
     }
 
@@ -170,12 +194,13 @@ export async function PATCH(request: Request) {
         details: `手動調整訂單 ${orderNumber} 狀態為「${status}」${status === 'paid' ? '（已自動同步解鎖權限）' : ''}`,
       });
 
-      await syncOrdersToGithub(`chore(orders): 訂單 ${orderNumber} 狀態變更為 ${status}`);
+      const persisted = await syncOrdersToGithub(`chore(orders): 訂單 ${orderNumber} 狀態變更為 ${status}`);
 
       return NextResponse.json({
         success: true,
         order: updated,
-        message: `訂單 ${orderNumber} 狀態已更新為 ${status}`,
+        persisted,
+        message: `訂單 ${orderNumber} 狀態已更新為 ${status}${persisted ? '' : SYNC_FAIL_SUFFIX}`,
       });
     }
 
@@ -195,12 +220,13 @@ export async function PATCH(request: Request) {
         details: `修改訂單 ${orderNumber} 發票資訊：抬頭「${invoice.buyerTitle || '個人'}」，統編「${invoice.taxId || '無'}」，收件人「${invoice.recipientName}」`,
       });
 
-      await syncOrdersToGithub(`chore(orders): 更新訂單 ${orderNumber} 發票資訊`);
+      const persisted = await syncOrdersToGithub(`chore(orders): 更新訂單 ${orderNumber} 發票資訊`);
 
       return NextResponse.json({
         success: true,
         order: updated,
-        message: `訂單 ${orderNumber} 發票與寄送資訊已成功更新！`,
+        persisted,
+        message: `訂單 ${orderNumber} 發票與寄送資訊已成功更新！${persisted ? '' : SYNC_FAIL_SUFFIX}`,
       });
     }
 
@@ -228,12 +254,13 @@ export async function PATCH(request: Request) {
         details: `管理員完整修改訂單 ${orderNumber}：金額 NT$ ${amount || updated.amount}，方案 ${tierName || updated.tierName}，狀態 ${status || updated.status}`,
       });
 
-      await syncOrdersToGithub(`chore(orders): 完整編輯訂單 ${orderNumber}`);
+      const persisted = await syncOrdersToGithub(`chore(orders): 完整編輯訂單 ${orderNumber}`);
 
       return NextResponse.json({
         success: true,
         order: updated,
-        message: `訂單 ${orderNumber} 內容已成功修改儲存！`,
+        persisted,
+        message: `訂單 ${orderNumber} 內容已成功修改儲存！${persisted ? '' : SYNC_FAIL_SUFFIX}`,
       });
     }
 
@@ -257,12 +284,13 @@ export async function PATCH(request: Request) {
         details: `管理員修改訂單 ${orderNumber} 金額為 NT$ ${amount}${note ? `，備註：${note}` : ''}`,
       });
 
-      await syncOrdersToGithub(`chore(orders): 修改訂單 ${orderNumber} 金額為 NT$ ${amount}`);
+      const persisted = await syncOrdersToGithub(`chore(orders): 修改訂單 ${orderNumber} 金額為 NT$ ${amount}`);
 
       return NextResponse.json({
         success: true,
         order: updated,
-        message: `訂單 ${orderNumber} 金額已成功修改為 NT$ ${amount}`,
+        persisted,
+        message: `訂單 ${orderNumber} 金額已成功修改為 NT$ ${amount}${persisted ? '' : SYNC_FAIL_SUFFIX}`,
       });
     }
 
